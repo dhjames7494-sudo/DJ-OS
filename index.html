@@ -1522,4 +1522,55 @@ addEventListener('popstate',()=>{if(skip){skip=0;return}
 sync();
 })();
 </script>
+<script>
+/* Push-ups: daily count toward 100, month calendar, streak */
+(()=>{
+if(!S.pushups)S.pushups={};if(!S.puGoal)S.puGoal=100;
+let puDay=today(),puMo=today().slice(0,7);
+const rp=resetPg;resetPg=function(p){rp(p);if(p=='life'){puDay=today();puMo=today().slice(0,7)}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){puDay=today();puMo=today().slice(0,7)}});
+const G=()=>S.puGoal,got=d=>S.pushups[d]||0;
+function streak(){let k=today(),n=0;if(got(k)<G())k=addD(k,-1);while(got(k)>=G()){n++;k=addD(k,-1)}return n}
+window.puAdd=x=>{const was=got(puDay),nv=Math.max(0,was+x);if(nv)S.pushups[puDay]=nv;else delete S.pushups[puDay];save();
+ if(was<G()&&nv>=G()){try{navigator.vibrate&&navigator.vibrate([30,40,60])}catch(e){}window.snack&&snack('💯 '+G()+' push-ups done'+(puDay==today()?' today!':' for '+puDay+'!'))}render()};
+window.puPick=d=>{puDay=d;render()};
+window.puMove=k=>{const [y,m]=puMo.split('-').map(Number),dt=new Date(y,m-1+k,1);puMo=dt.getFullYear()+'-'+pad(dt.getMonth()+1);render()};
+function cal(){const [y,m]=puMo.split('-').map(Number),first=new Date(y,m-1,1).getDay(),dim=new Date(y,m,0).getDate(),t=today();let c='',hit=0,tot=0;
+ for(let i=0;i<first;i++)c+='<span></span>';
+ for(let d=1;d<=dim;d++){const k=puMo+'-'+pad(d),v=got(k),f=Math.min(1,v/G());tot+=v;if(v>=G())hit++;
+  c+=`<button class="pud${v>=G()?' full':v?' part':''}${k==t?' td':''}${k==puDay?' sel':''}${k>t?' fut':''}" ${k>t?'disabled':''} onclick="puPick('${k}')" style="--f:${f}"><b>${d}</b><small>${v||''}</small></button>`}
+ return{c,hit,tot}}
+
+const PUQ=["Nobody's coming to do these for you. Get down and get them.","You said 185. 185 doesn't happen on the couch.","Tired is not a reason. It's a feeling. Do the set.","The goal doesn't care how your day went. Neither should your reps.","Discipline is doing it when you don't feel like it. That's now.","Road to 35 is built one set at a time. Drop and add 20.","You don't get to skip and still get the results. Pick one.","Main characters don't make excuses. Knock out a set.","Every rep you skip, somebody else is doing. Move.","You've done harder things before 6 a.m. This is 100 push-ups.","Small sets add up. Zero sets add up to nothing.","You wanted to move out of physical labor. Start by owning this.","Comfort is the enemy of 190. Get on the floor.","Talk is cheap. Reps are proof.","Finish what you started today. No half days."];
+const puMsg=()=>{const v=got(today()),i=(+today().replace(/-/g,'')+Math.floor(v/25))%PUQ.length;return v>=G()?"Done. That's what keeping your word looks like. Do it again tomorrow.":PUQ[i]};
+const h0=home;home=function(){const v=got(today()),hr=new Date().getHours();let b='';
+ if(v<G()&&hr>=12)b=`<div class="c pun" onclick="sub.lifestyle='train';go('life')"><b>💪 ${G()-v} push-ups left today</b><div style="margin-top:4px">${puMsg()}</div><div class="mu" style="margin-top:4px">Tap to log a set</div></div>`;
+ return b+h0()};
+const tr=L.train;
+L.train=function(){const v=got(puDay),pc=Math.min(100,v/G()*100),isT=puDay==today(),C=cal(),mo=new Date(puMo+'-01T12:00').toLocaleDateString(undefined,{month:'long',year:'numeric'}),st=streak();
+ return`<div class="c pu"><div class="r sp"><h3 style="margin:0">Push-ups</h3><span class="mu">${st?'🔥 '+st+'-day streak':'Goal: '+G()+'/day'}</span></div>
+ <div class="mu" style="margin-top:4px">${isT?'Today':pd(puDay).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})+' · <a onclick="puPick(today())" style="text-decoration:underline">back to today</a>'}</div>
+ <div class="big">${v}<span class="mu"> / ${G()}</span></div><div class="bar"><i style="width:${pc}%"></i></div>
+ ${isT?`<div class="puq">${puMsg()}</div>`:''}
+ <div class="mu">${v>=G()?'Goal hit 💪'+(v>G()?' · '+(v-G())+' extra':''):(G()-v)+' to go'}</div>
+ <div class="r" style="margin-top:8px">${[10,20,25,50].map(x=>`<button onclick="puAdd(${x})">+${x}</button>`).join('')}<button class="s" onclick="puAdd(-10)">−10</button></div>
+ <div class="r" style="margin-top:8px"><input type="number" id="puc" placeholder="Custom reps"><button class="p" onclick="puAdd(n('puc'))">Add</button></div></div>
+ <div class="c"><div class="r sp"><button class="s" onclick="puMove(-1)">‹</button><b>${mo}</b><button class="s" onclick="puMove(1)" ${puMo>=today().slice(0,7)?'disabled':''}>›</button></div>
+ <div class="pug">${['S','M','T','W','T','F','S'].map(x=>`<span class="mu">${x}</span>`).join('')}${C.c}</div>
+ <div class="mu" style="margin-top:6px">${C.hit} day${C.hit==1?'':'s'} at ${G()}+ · ${C.tot.toLocaleString()} push-ups this month. Tap a day to fix its count.</div>
+ <div class="r" style="margin-top:8px;align-items:center"><label style="margin:0">Daily goal</label><input type="number" value="${G()}" style="width:90px" onchange="S.puGoal=Math.max(1,+this.value||100);save();render()"></div></div>`+tr()};
+})();
+</script>
+<style>
+.pug{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:10px;text-align:center}.pug>span{font-size:11px}
+.pud{position:relative;aspect-ratio:1;padding:2px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-width:0;background:rgba(127,160,200,.08);border:1px solid rgba(127,170,220,.18);color:inherit;overflow:hidden}
+.pud b{font-size:13px;line-height:1}.pud small{font-size:9px;opacity:.8;line-height:1.2;min-height:11px}
+.pud.part::before{content:'';position:absolute;left:0;right:0;bottom:0;height:calc(var(--f)*100%);background:linear-gradient(0deg,rgba(var(--g,80,170,255),.45),rgba(var(--g,80,170,255),.12));z-index:0}
+.pud.full{background:linear-gradient(135deg,var(--a1,#2f7bff),var(--a2,#6fd0ff));color:#04121f;border-color:transparent;box-shadow:0 0 10px rgba(var(--g,80,170,255),.7)}
+.pud b,.pud small{position:relative;z-index:1}
+.pud.td{outline:2px solid var(--a2,#6fd0ff);outline-offset:1px}.pud.sel{transform:scale(1.08);box-shadow:0 0 0 2px #fff,0 0 14px rgba(var(--g,80,170,255),.9)}
+.pud.fut{opacity:.3}
+.puq{margin:8px 0 4px;padding:10px 12px;border-left:3px solid var(--a2,#6fd0ff);background:rgba(var(--g,80,170,255),.1);border-radius:8px;font-weight:600}
+.pun{border:1px solid rgba(255,140,60,.6);background:linear-gradient(135deg,rgba(255,120,40,.18),rgba(255,60,60,.08));box-shadow:0 0 16px rgba(255,120,40,.3);cursor:pointer}
+</style>
 </body></html>
