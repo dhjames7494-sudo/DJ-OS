@@ -80,7 +80,7 @@ const wk=()=>{const d=new Date();const o=(d.getDay()+6)%7;return Array.from({len
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const $=id=>document.getElementById(id),v=id=>$(id).value,n=id=>parseFloat($(id).value)||0,$$=x=>'$'+x.toLocaleString(undefined,{maximumFractionDigits:2,minimumFractionDigits:2});
 let tab='home',sub={lifestyle:'water',business:'leads'},calDay=today(),warnKey='';
-const TABS=[['home','Home'],['cal','Calendar'],['life','Lifestyle'],['biz','Business'],['fin','Finances'],['pas','Passions']];
+const TABS=[['home','Home'],['cal','Calendar'],['life','Lifestyle'],['biz','Business'],['fin','Money']];
 function theme(){const r=document.documentElement,d=r.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');r.dataset.theme=d=='dark'?'light':'dark';S.th=r.dataset.theme;save()}
 if(!S.thv){S.th='dark';S.thv=1;save()}if(S.th)document.documentElement.dataset.theme=S.th;
 // Leaving a page resets it: Calendar snaps back to today, opened event/lead closes
@@ -95,7 +95,7 @@ function occ(e,d){if(e.rep=='none')return e.date==d;if(d<e.date)return false;con
 const evs=d=>S.events.filter(e=>occ(e,d)).sort((a,b)=>a.start.localeCompare(b.start));
 const ev1=e=>`<div class="ev" style="border-color:${CATS[e.cat][1]}"><div class="r sp"><b>${esc(e.title)}</b><span class="mu">${e.start}–${e.end}</span></div><div class="mu">${CATS[e.cat][0]}${e.rep!='none'?' · repeats '+e.rep:''}</div></div>`;
 function render(){
- $('dt').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+ {const D=new Date();$('dt').innerHTML=D.toLocaleDateString(undefined,{weekday:'short'})+'<br>'+D.toLocaleDateString(undefined,{month:'short',day:'numeric'})}
  $('nv').innerHTML=TABS.map(t=>`<button class="${tab==t[0]?'on':''}" onclick="go('${t[0]}')">${t[1]}</button>`).join('');
  $('m').innerHTML={home,cal,life,biz,fin,prog,pas}[tab]();celeb();
  const vk=tab+'|'+(tab=='life'?sub.lifestyle:tab=='biz'?sub.business+'|'+(cf.open||''):''),hs={tab,sl:sub.lifestyle,sb:sub.business,co:cf.open};
@@ -1587,4 +1587,63 @@ render();
 .dwl{font:700 13px 'Barlow Condensed',sans-serif;letter-spacing:.18em;color:var(--a2,#6fd0ff)}
 .dwt{margin-top:6px;font:700 21px/1.25 'Barlow Condensed',sans-serif;letter-spacing:.01em}
 </style>
+<style>
+/* ===== Sunset redesign: fading backgrounds, Spotify/IG-style nav, motion ===== */
+@property --s1{syntax:'<color>';inherits:true;initial-value:#1b78a6}
+@property --s2{syntax:'<color>';inherits:true;initial-value:#7f9e9c}
+@property --s3{syntax:'<color>';inherits:true;initial-value:#d07f3c}
+body{--s1:#1b78a6;--s2:#7f9e9c;--s3:#d07f3c;transition:--s1 .8s ease,--s2 .8s ease,--s3 .8s ease;background:var(--s3)!important}
+body[data-pg=cal]{--s1:#0d7f8a;--s2:#35618f;--s3:#5a3a8f}
+body[data-pg=life]{--s1:#1f9a5a;--s2:#5fa04a;--s3:#d1a72a}
+body[data-pg=biz]{--s1:#e0802a;--s2:#c0502f;--s3:#5c2342}
+body[data-pg=fin]{--s1:#0a5c4a;--s2:#2f7d5a;--s3:#d6a62a}
+body[data-pg=pas]{--s1:#4a2bc0;--s2:#b03fa8;--s3:#f08058}
+body[data-pg=prog]{--s1:#b8860b;--s2:#8a5a1c;--s3:#2e1c0c}
+body::before{inset:0!important;animation:none!important;transform:none!important;background:linear-gradient(180deg,var(--s1) 0%,var(--s2) 52%,var(--s3) 100%)!important}
+body::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(90% 40% at 50% 0%,rgba(255,255,255,.14),transparent 70%),linear-gradient(180deg,transparent 60%,rgba(0,0,0,.25))}
+/* Header: let the fade show through */
+header{background:linear-gradient(180deg,rgba(0,0,0,.28),transparent)!important;border-bottom:0!important;box-shadow:none!important;transition:padding .25s}
+header .mq{transition:transform .3s cubic-bezier(.3,1.3,.5,1);transform-origin:left center}
+body.scr header .mq{transform:scale(.86)}
+.av{width:38px;height:38px;padding:2px;border-radius:50%;border:0;background:conic-gradient(from 200deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5,#feda75);flex:0 0 auto;box-shadow:0 0 12px rgba(214,41,118,.5)}
+.av span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#0c1220;color:#fff;font:800 14px 'Barlow Condensed',sans-serif;letter-spacing:.03em;border:2px solid #0c1220}
+body[data-pg=pas] .av{animation:avp 1.6s ease-in-out infinite}@keyframes avp{50%{box-shadow:0 0 22px rgba(214,41,118,.9)}}
+/* Cards: dark glass, like Spotify */
+[data-theme=dark]{--sf:rgba(14,16,24,.74)}
+#m .c{border-radius:16px;border:1px solid rgba(255,255,255,.08);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);transition:transform .2s ease}
+/* Chips: Spotify pills */
+#m .tabs{background:transparent!important;box-shadow:none!important;padding:10px 2px!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#m .tabs button{border-radius:999px!important;border:0!important;background:rgba(20,22,30,.6);color:#fff;font-weight:600;padding:8px 16px;transition:transform .2s cubic-bezier(.3,1.5,.5,1),background .2s}
+#m .tabs button:active{transform:scale(.92)}
+#m .tabs button.on{transform:scale(1.04)}
+/* Bottom nav: 5 tabs, line icons, dark glass */
+nav{background:linear-gradient(0deg,rgba(6,8,14,.97),rgba(6,8,14,.82))!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:0!important;box-shadow:0 -10px 30px rgba(0,0,0,.35)!important}
+nav button{border-bottom:0!important;box-shadow:none!important;color:rgba(255,255,255,.55)!important;text-shadow:none!important;font-weight:600;letter-spacing:.02em;gap:4px!important}
+nav button::before{content:''!important;width:25px;height:25px;background:currentColor;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;transition:transform .35s cubic-bezier(.3,1.7,.5,1)}
+nav button.on{color:#fff!important}
+nav button.on::before{background:linear-gradient(135deg,var(--a2),#fff);transform:translateY(-2px) scale(1.12);filter:drop-shadow(0 0 6px rgba(var(--g),.9))}
+nav button:active::before{transform:scale(.82)}
+#nvi{height:3px!important;top:auto!important;border-radius:3px!important}
+nav button:nth-child(1)::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'/%3E%3C/svg%3E")}nav button:nth-child(2)::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4.5' width='18' height='16.5' rx='2.5'/%3E%3Cpath d='M3 9.5h18M8 2.5v4M16 2.5v4'/%3E%3Cpath d='M7.5 14h2M11 14h2M14.5 14h2M7.5 17.5h2M11 17.5h2'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4.5' width='18' height='16.5' rx='2.5'/%3E%3Cpath d='M3 9.5h18M8 2.5v4M16 2.5v4'/%3E%3Cpath d='M7.5 14h2M11 14h2M14.5 14h2M7.5 17.5h2M11 17.5h2'/%3E%3C/svg%3E")}nav button:nth-child(3)::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12h4l3-7 4 14 3-7h6'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12h4l3-7 4 14 3-7h6'/%3E%3C/svg%3E")}nav button:nth-child(4)::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='7' width='18' height='13' rx='2.5'/%3E%3Cpath d='M8.5 7V5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v2M3 12.5h18'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='7' width='18' height='13' rx='2.5'/%3E%3Cpath d='M8.5 7V5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v2M3 12.5h18'/%3E%3C/svg%3E")}nav button:nth-child(5)::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2.5' y='5.5' width='19' height='14' rx='2.5'/%3E%3Cpath d='M2.5 9.5h19'/%3E%3Ccircle cx='16.5' cy='14.5' r='1.6'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2.5' y='5.5' width='19' height='14' rx='2.5'/%3E%3Cpath d='M2.5 9.5h19'/%3E%3Ccircle cx='16.5' cy='14.5' r='1.6'/%3E%3C/svg%3E")}
+header .r{gap:6px!important;flex-wrap:nowrap}header .r>button.s{display:none}#dt{font-size:11px;line-height:1.15;text-align:right;font-weight:600;color:rgba(255,255,255,.85)}
+.thm{display:flex;justify-content:space-between;align-items:center}
+/* Scroll reveal */
+#m .rv{opacity:0;transform:translateY(26px) scale(.98)}
+#m .rv.in{opacity:1;transform:none;transition:opacity .5s ease,transform .55s cubic-bezier(.2,.9,.3,1.1)}
+@media (prefers-reduced-motion:reduce){#m .rv{opacity:1;transform:none}body{transition:none}}
+</style>
+<script>
+(()=>{
+// Avatar = your page (Passions), like Spotify / Instagram profile
+const hr=document.querySelector('header .r');if(hr){const a=document.createElement('button');a.className='av';a.setAttribute('aria-label','Passions');a.innerHTML='<span>DJ</span>';a.onclick=()=>go('pas');hr.appendChild(a)}
+// Header shrinks as you scroll
+addEventListener('scroll',()=>document.body.classList.toggle('scr',scrollY>24),{passive:true});
+// Cards rise in as you scroll to them
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -6% 0px'});
+function reveal(){io.disconnect();const h=innerHeight;document.querySelectorAll('#m > .c, #m > div > .c').forEach(c=>{if(c.getBoundingClientRect().top>h*.92){c.classList.add('rv');io.observe(c)}})}
+const p0=pas;pas=function(){const d=document.documentElement.dataset.theme!='light';return p0()+`<div class="c thm"><div><b>Appearance</b><div class="mu">${d?'Dark':'Light'} mode</div></div><button onclick="theme();render()">Switch to ${d?'light':'dark'}</button></div>`};
+const b=render;render=function(){b();requestAnimationFrame(reveal)};
+render();
+})();
+</script>
 </body></html>
