@@ -64,7 +64,7 @@ header{background:linear-gradient(135deg,rgba(194,165,102,.35),rgba(209,113,63,.
 input,select,textarea{background:color-mix(in srgb,var(--bg) 70%,var(--sf))}
 #dt{color:#eaf6ff;font-weight:600;text-shadow:0 1px 4px rgba(0,0,0,.5)}
 </style></head><body>
-<header><h1>DJ OS</h1><div class="r"><span class="mu" id="dt"></span><button class="s" onclick="theme()">◐</button></div></header>
+<header><div class="r" style="gap:10px;flex-wrap:nowrap"><img src="tts-badge.png" alt="Tropical Terrain Solutions" class="hlogo" onclick="sub.business='leads';go('biz')"><h1>DJ OS</h1></div><div class="r"><span class="mu" id="dt"></span><button class="s" onclick="theme()">◐</button></div></header>
 <main id="m"></main>
 <nav id="nv"></nav>
 <script>
@@ -942,4 +942,9 @@ render=function(){base();const N=snap();
 render();
 })();
 </script>
+<style>
+.hlogo{height:40px;width:auto;filter:drop-shadow(0 0 8px rgba(255,255,255,.35));cursor:pointer}
+.ttsb{display:block;width:100%;height:190px;object-fit:contain;background:#033828;border-radius:16px;margin:12px 0 4px;border:1px solid rgba(127,220,140,.45);box-shadow:0 8px 26px rgba(20,90,50,.55),0 0 18px rgba(127,220,140,.25)}
+</style>
+<script>(()=>{const b0=biz;biz=function(){return'<img src="tts-banner.jpg" alt="Tropical Terrain Solutions" class="ttsb">'+b0()};render()})();</script>
 </body></html>
