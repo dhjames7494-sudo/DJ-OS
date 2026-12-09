@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>DJ OS</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#13202a"><link rel="apple-touch-icon" href="icon-192.png?v=2"><link rel="icon" href="icon-192.png?v=2">
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>DJ OS</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0a1630"><link rel="apple-touch-icon" href="icon-192.png?v=2"><link rel="icon" href="icon-192.png?v=2">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -62,6 +62,7 @@ h2,h2:nth-of-type(n){border-left-color:#6fd0ff}
 header{background:linear-gradient(135deg,rgba(194,165,102,.35),rgba(209,113,63,.25));border-bottom:1px solid var(--gd);padding-bottom:10px;margin-bottom:6px}
 .c{box-shadow:0 2px 10px rgba(0,0,0,.18)}
 input,select,textarea{background:color-mix(in srgb,var(--bg) 70%,var(--sf))}
+#dt{color:#eaf6ff;font-weight:600;text-shadow:0 1px 4px rgba(0,0,0,.5)}
 </style></head><body>
 <header><h1>DJ OS</h1><div class="r"><span class="mu" id="dt"></span><button class="s" onclick="theme()">◐</button></div></header>
 <main id="m"></main>
@@ -81,7 +82,7 @@ const $=id=>document.getElementById(id),v=id=>$(id).value,n=id=>parseFloat($(id)
 let tab='home',sub={lifestyle:'water',business:'leads'},calDay=today(),warnKey='';
 const TABS=[['home','Home'],['cal','Calendar'],['life','Lifestyle'],['biz','Business'],['fin','Finances'],['pas','Passions']];
 function theme(){const r=document.documentElement,d=r.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');r.dataset.theme=d=='dark'?'light':'dark';S.th=r.dataset.theme;save()}
-if(S.th)document.documentElement.dataset.theme=S.th;
+if(!S.thv){S.th='dark';S.thv=1;save()}if(S.th)document.documentElement.dataset.theme=S.th;
 function go(t){if(tab==t&&t=='biz')cf.open=null;tab=t;render()}
 if(S.sub)Object.assign(sub,S.sub);
 function occ(e,d){if(e.rep=='none')return e.date==d;if(d<e.date)return false;const w=pd(d).getDay();return e.rep=='daily'||(e.rep=='weekdays'&&w>0&&w<6)||(e.rep=='weekly'&&w==pd(e.date).getDay())}
