@@ -58,7 +58,7 @@ button.p{background:linear-gradient(135deg,#2f7bff,#6fd0ff);color:#04121f;box-sh
 nav{box-shadow:0 -4px 22px rgba(60,150,255,.4)}
 main>.c,main>.c:nth-of-type(n){border-top-color:#6fd0ff}
 h2,h2:nth-of-type(n){border-left-color:#6fd0ff}
-@media(prefers-reduced-motion:no-preference){header{animation:glow 5s ease-in-out infinite alternate}}@keyframes glow{to{box-shadow:0 4px 34px rgba(110,205,255,.85)}}
+header{box-shadow:0 4px 30px rgba(110,205,255,.6)}@keyframes glow{to{box-shadow:0 4px 34px rgba(110,205,255,.85)}}
 header{background:linear-gradient(135deg,rgba(194,165,102,.35),rgba(209,113,63,.25));border-bottom:1px solid var(--gd);padding-bottom:10px;margin-bottom:6px}
 .c{box-shadow:0 2px 10px rgba(0,0,0,.18)}
 input,select,textarea{background:color-mix(in srgb,var(--bg) 70%,var(--sf))}
@@ -532,7 +532,7 @@ function prog(){const g=G(),t=today(),w=wk(),wo=S.workouts.filter(x=>w.includes(
 render();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script><style>
-#m{touch-action:pan-y}
+#m{touch-action:pan-y}body{touch-action:pan-y}html,body{min-height:100%}
 #nvi{position:fixed;left:0;height:3px;border-radius:0 0 4px 4px;background:linear-gradient(90deg,#2f7bff,#6fd0ff);box-shadow:0 0 12px rgba(110,205,255,.95),0 0 24px rgba(60,150,255,.6);z-index:20;pointer-events:none;transition:transform .42s cubic-bezier(.3,1.45,.5,1),width .3s,opacity .2s}
 nav button.on,nav button:nth-child(n).on{box-shadow:none!important;text-shadow:0 0 10px rgba(110,205,255,.8)}
 #peek{position:fixed;top:45%;z-index:30;pointer-events:none;padding:10px 16px;border-radius:999px;font:700 17px 'Barlow Condensed',sans-serif;letter-spacing:.04em;color:#04121f;background:linear-gradient(135deg,#2f7bff,#6fd0ff);box-shadow:0 0 18px rgba(80,170,255,.7);opacity:0;transition:transform .15s}
@@ -557,12 +557,19 @@ const bz=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
 const ind=document.createElement('div');ind.id='nvi';document.body.appendChild(ind);
 const peek=document.createElement('div');peek.id='peek';document.body.appendChild(peek);
 const idx=t=>Math.max(0,ids.indexOf(t));
-let prevTab=tab,dir=0,tmr;
+const SUBS={life:[['water','Water'],['body','Weight'],['train','Workouts'],['food','Meals'],['sleep','Sleep']],biz:[['leads','Leads'],['ig','Instagram'],['proj','Projects'],['week','Weekly review'],['net','Networking'],['price','Pricing'],['calc','Calculators'],['jobs','Jobs'],['mkt','Marketing']],fin:[['month','Budget'],['save','Savings'],['credit','Credit & debt'],['subs','Subscriptions'],['pause','Purchase pause'],['backup','Backup']],pas:[['music','Music'],['drone','Drone & YouTube'],['comm','Community'],['ms','Milestones'],['ideas','Idea parking lot']]};
+const PG=[];TABS.forEach(t=>{if(SUBS[t[0]])SUBS[t[0]].forEach(x=>PG.push([t[0],x[0],x[1]]));else PG.push([t[0],null,'']) });
+const getSub=t=>t=='life'?sub.lifestyle:t=='biz'?sub.business:t=='fin'?fsub:t=='pas'?psub:null;
+window.curPg=()=>{const t=tab=='prog'?'home':tab,s=getSub(t),i=PG.findIndex(p=>p[0]==t&&(!p[1]||p[1]==s));return i<0?0:i};
+window.goPg=p=>{if(p[1]){if(p[0]=='life')sub.lifestyle=p[1];else if(p[0]=='biz'){sub.business=p[1];cf.open=null}else if(p[0]=='fin')fsub=p[1];else psub=p[1]}
+ if(tab==p[0]){window.__slide=1;render()}else go(p[0])};
+
+let prevTab=tab,dir=0,tmr;window.__slide=0;
 function placeInd(){const b=$('nv').querySelector('button.on');if(!b){ind.style.opacity=0;return}
  const r=b.getBoundingClientRect();ind.style.opacity=1;ind.style.top=r.top+'px';ind.style.width=r.width+'px';ind.style.transform=`translateX(${r.left}px)`}
 const base=render;
 render=function(){
- const changed=tab!=prevTab,d=dir||(idx(tab)>=idx(prevTab)?1:-1);
+ const changed=tab!=prevTab||window.__slide,d=dir||(idx(tab)>=idx(prevTab)?1:-1);
  base();
  if(changed){
   m.style.transition='';m.style.transform='';m.style.opacity='';
@@ -571,7 +578,7 @@ render=function(){
    m.classList.add(d>0?'in-r':'in-l','stag');tmr=setTimeout(()=>m.classList.remove('in-l','in-r','stag'),900);
    const b=$('nv').querySelector('button.on');b&&b.classList.add('pop')}
   bz(8)}
- prevTab=tab;dir=0;placeInd()};
+ prevTab=tab;dir=0;window.__slide=0;placeInd();const on=document.querySelector('#m .tabs .on');if(on){const tb=on.parentElement;tb.scrollTo({left:on.offsetLeft-tb.clientWidth/2+on.clientWidth/2,behavior:'smooth'})}};
 addEventListener('resize',placeInd);
 placeInd();
 
@@ -579,17 +586,17 @@ function hScroll(el){for(;el&&el!=m;el=el.parentElement){if(el.scrollWidth>el.cl
 let x0=null,y0,t0,lock,dx=0,target=null,armed=false;
 const W=()=>innerWidth;
 function showPeek(p){if(!target){peek.style.opacity=0;return}
- const right=dx<0;peek.textContent=right?name[target]+' ›':'‹ '+name[target];
+ const right=dx<0,lb=target[2]?name[target[0]]+' · '+target[2]:name[target[0]];peek.textContent=right?lb+' ›':'‹ '+lb;
  peek.style.left=right?'':'12px';peek.style.right=right?'12px':'';
  peek.style.opacity=Math.min(1,p*1.6);peek.style.transform=`translateX(${(right?1:-1)*(1-Math.min(1,p))*40}px) scale(${.8+.2*Math.min(1,p)})`;
  const now=p>=1;if(now!=armed){armed=now;peek.classList.toggle('go',now);if(now)bz(6)}}
-m.addEventListener('touchstart',e=>{x0=null;if(e.touches.length>1)return;const el=e.target;
- if(el.closest('input,textarea,select,.tabs,.x,[data-noswipe]')||hScroll(el))return;
+document.addEventListener('touchstart',e=>{x0=null;if(e.touches.length>1)return;const el=e.target;
+ if(el.closest('input,textarea,select,.tabs,.x,[data-noswipe],nav,header,.ov,.sh,.fab')||hScroll(el))return;
  x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now();lock=null;dx=0;armed=false;m.style.transition=''},{passive:true});
-m.addEventListener('touchmove',e=>{if(x0==null)return;const t=e.touches[0],ddx=t.clientX-x0,ddy=t.clientY-y0;
+document.addEventListener('touchmove',e=>{if(x0==null)return;const t=e.touches[0],ddx=t.clientX-x0,ddy=t.clientY-y0;
  if(lock==null){if(Math.abs(ddx)<12&&Math.abs(ddy)<12)return;lock=Math.abs(ddx)>Math.abs(ddy)*1.4?'x':'y'}
  if(lock!='x')return;
- const i=ids.indexOf(tab),ni=i<0?0:i+(ddx<0?1:-1);target=i<0?'home':(ids[ni]||null);
+ const i=curPg(),ni=i+(ddx<0?1:-1);target=PG[ni]||null;
  dx=target?ddx:ddx*.25;
  const p=Math.abs(dx)/(W()*.28);
  m.style.transform=`translateX(${dx}px) rotate(${dx/W()*2}deg) scale(${1-Math.min(.06,Math.abs(dx)/W()*.12)})`;
@@ -599,10 +606,10 @@ function end(){if(x0==null)return;x0=null;if(lock!='x')return;
  const v=Math.abs(dx)/Math.max(1,Date.now()-t0),go2=target&&(Math.abs(dx)>W()*.28||(v>.5&&Math.abs(dx)>40));
  peek.style.opacity=0;peek.classList.remove('go');
  if(go2){const s=dx<0?-1:1;m.style.transition='transform .16s ease-in,opacity .16s';m.style.transform=`translateX(${s*W()}px) rotate(${s*3}deg)`;m.style.opacity=0;
-  const t=target;setTimeout(()=>{dir=-s;go(t)},150)}
+  const t=target;setTimeout(()=>{dir=-s;goPg(t)},150)}
  else{m.style.transition='transform .45s cubic-bezier(.3,1.5,.5,1),opacity .3s';m.style.transform='';m.style.opacity=''}
  target=null}
-m.addEventListener('touchend',end);m.addEventListener('touchcancel',end);
+document.addEventListener('touchend',end);document.addEventListener('touchcancel',end);
 })();
 </script>
 <style>
@@ -968,21 +975,21 @@ header h1.mq .mt{position:relative;display:block;white-space:nowrap;font:700 cla
 /* ===== Living cards: spinning neon edge + glow ===== */
 @property --ang{syntax:'<angle>';initial-value:0deg;inherits:false}
 main .c,.qs,.hero,.pc,.bdg{position:relative}
-:is(main .c,.qs,.hero,.pc,.bdg)::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;z-index:3;
+:is(.qs,.hero,.pc)::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;z-index:3;
  background:conic-gradient(from var(--ang),transparent 0 52%,rgba(47,123,255,.0) 55%,#2f7bff 68%,#9ff0ff 76%,#ffffff 78%,#ffd36b 81%,transparent 92%);
  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
- filter:drop-shadow(0 0 6px rgba(111,208,255,.9));animation:spinb var(--sp,7s) linear infinite;animation-delay:var(--dl,0s);animation-play-state:paused}
+ animation:spinb calc(var(--sp,7s)*1.6) linear infinite;animation-delay:var(--dl,0s);animation-play-state:paused}
 .vis::before{animation-play-state:running!important}
 .bdg.lk::before{display:none}
 @keyframes spinb{to{--ang:360deg}}
-main .c.vis,.qs.vis{animation:glowc 4.5s ease-in-out infinite alternate;animation-delay:var(--dl,0s)}
+main .c,.qs{box-shadow:0 2px 10px rgba(0,0,0,.18),0 0 16px rgba(80,170,255,.28)}
 @keyframes glowc{from{box-shadow:0 2px 10px rgba(0,0,0,.18),0 0 0 rgba(80,170,255,0)}to{box-shadow:0 2px 10px rgba(0,0,0,.18),0 0 22px rgba(80,170,255,.45)}}
 #m.stag>.c.vis,#m.stag>.qs.vis{animation:rise .45s cubic-bezier(.2,.9,.3,1.15) both;animation-delay:calc(var(--i,0)*45ms)}
-.hn{animation:hnp 3.5s ease-in-out infinite alternate}@keyframes hnp{to{text-shadow:0 0 26px rgba(140,220,255,1),0 0 6px #fff}}
+.hn{}@keyframes hnp{to{text-shadow:0 0 26px rgba(140,220,255,1),0 0 6px #fff}}
 /* Unfinished quests give a little nudge */
 .q:not(.dn){animation:nudge 6s ease-in-out infinite;animation-delay:var(--nd,0s)}
 @keyframes nudge{0%,88%,100%{transform:none}90%{transform:rotate(-1.4deg) translateX(-2px)}92%{transform:rotate(1.4deg) translateX(2px)}94%{transform:rotate(-1deg)}96%{transform:rotate(.6deg)}}
-.q:not(.dn) .qi{animation:qglow 2.4s ease-in-out infinite alternate}@keyframes qglow{to{box-shadow:0 0 14px rgba(111,208,255,.75)}}
+.q:not(.dn) .qi{box-shadow:0 0 10px rgba(111,208,255,.5)}@keyframes qglow{to{box-shadow:0 0 14px rgba(111,208,255,.75)}}
 /* Press to tilt */
 .tilt{transition:transform .15s ease-out}
 @media(prefers-reduced-motion:reduce){:is(main .c,.qs,.hero,.pc,.bdg)::before,main .c.vis,.qs.vis,.hn,.q,.q .qi{animation:none!important}}
@@ -1011,13 +1018,26 @@ nav{z-index:40}nav button{overflow:visible!important;padding:0 2px!important;fon
 /* Moving aurora behind everything */
 body::before{content:'';position:fixed;inset:-25%;z-index:-1;pointer-events:none;
  background:radial-gradient(28% 22% at 20% 30%,rgba(47,123,255,.55),transparent 70%),radial-gradient(24% 20% at 80% 20%,rgba(111,208,255,.45),transparent 70%),radial-gradient(30% 24% at 70% 75%,rgba(120,80,255,.35),transparent 70%),radial-gradient(26% 20% at 25% 80%,rgba(0,200,200,.3),transparent 70%);
- filter:blur(30px);animation:aur 22s ease-in-out infinite alternate}
+ animation:aur 45s ease-in-out infinite alternate;will-change:transform}
 @keyframes aur{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(6%,-4%) rotate(8deg)}100%{transform:translate(-5%,5%) rotate(-6deg)}}
 /* Quick actions glow and float */
-.qa button{position:relative;background:linear-gradient(160deg,rgba(47,123,255,.28),rgba(10,22,48,.85));border:1px solid rgba(111,208,255,.45);color:#eaf6ff;box-shadow:0 0 14px rgba(60,150,255,.25);animation:bob 4s ease-in-out infinite}
+.qa button{position:relative;background:linear-gradient(160deg,rgba(47,123,255,.28),rgba(10,22,48,.85));border:1px solid rgba(111,208,255,.45);color:#eaf6ff;box-shadow:0 0 14px rgba(60,150,255,.25);animation:bob 5s ease-in-out infinite}
 .qa button:nth-child(2){animation-delay:-.7s}.qa button:nth-child(3){animation-delay:-1.4s}.qa button:nth-child(4){animation-delay:-2.1s}.qa button:nth-child(5){animation-delay:-2.8s}.qa button:nth-child(6){animation-delay:-3.5s}
-@keyframes bob{50%{transform:translateY(-3px);box-shadow:0 6px 20px rgba(60,150,255,.45)}}
+@keyframes bob{50%{transform:translateY(-3px)}}
 .qa button:active{animation:none}
 @media(prefers-reduced-motion:reduce){body::before,.qa button{animation:none}}
 </style>
+<style>
+main .c::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;background:linear-gradient(135deg,rgba(111,208,255,.85),transparent 35%,transparent 65%,rgba(255,211,107,.6));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+body.away *,body.away *::before,body.away *::after{animation-play-state:paused!important}
+/* Compact sub-tabs */
+#m .tabs{top:0;gap:6px;padding:8px 2px;margin:0 -2px;background:rgba(8,18,40,.88);border-radius:0 0 14px 14px;box-shadow:0 6px 14px rgba(0,0,0,.25)}
+#m .tabs button{min-height:34px;padding:4px 13px;border-radius:999px;font-size:14px}
+/* Bottom nav with icons */
+nav button{min-height:58px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px!important}
+nav button::before{font-size:20px;line-height:1;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+nav button.on::before{transform:scale(1.2) translateY(-1px)}
+nav button:nth-child(1)::before{content:'🏠'}nav button:nth-child(2)::before{content:'📅'}nav button:nth-child(3)::before{content:'💪'}nav button:nth-child(4)::before{content:'💼'}nav button:nth-child(5)::before{content:'💰'}nav button:nth-child(6)::before{content:'🎧'}
+</style>
+<script>document.addEventListener('visibilitychange',()=>document.body.classList.toggle('away',document.hidden));</script>
 </body></html>
