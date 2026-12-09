@@ -1313,13 +1313,128 @@ loadRecs();
 function recCard(){const R=S.recs;if(!R||!R.items||!R.items.length)return`<div class="hero"><h3>🎧 Fresh picks for you</h3><div class="mu">Music picks based on your Spotify listening will show up here every week.</div></div>`;
  S.recsSeen=R.date;save();
  return`<div class="hero"><h3>🎧 Fresh picks for you</h3><div class="mu">${esc(R.note||'Based on what you’ve been playing.')} · ${R.date}</div>${R.items.map(x=>`<div class="mp"><span class="cv">${x.kind=='artist'?'🎤':x.kind=='playlist'?'📀':'🎵'}</span><div><b>${esc(x.title)}</b><small>${esc(x.by||'')}${x.why?' · '+esc(x.why):''}</small></div>${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener">Play</a>`:''}</div>`).join('')}</div>`}
-if(typeof PV!='undefined'&&PV.music){const pm=PV.music;PV.music=function(){return recCard()+pm.apply(this,arguments)}}else{const p0=pas;pas=function(){const h=p0();return psub=='music'?h.replace('<div class="tabs">',recCard()+'<div class="tabs">'):h}}
+
 
 /* Story circles: plan on Sundays, new music when picks change */
 const base=render;render=function(){base();const st=document.querySelector('#m .st');if(st&&!st.dataset.y){st.dataset.y=1;let h='';
   if(new Date().getDay()==0)h+=`<button class="sb hot" onclick="openPlanner()"><div class="ring"><span>🗓️</span></div>Plan</button>`;
-  if(S.recs&&S.recs.items&&S.recs.items.length&&S.recs.date!=S.recsSeen)h+=`<button class="sb hot" onclick="psub='music';go('pas')"><div class="ring"><span>🎶</span><b class="ct">${S.recs.items.length}</b></div>New music</button>`;
   if(h)st.insertAdjacentHTML('afterbegin',h)}};
+render();
+})();
+</script>
+<style>
+/* ===== Each page gets its own color and identity ===== */
+body{--a1:#2f7bff;--a2:#6fd0ff;--g:80,170,255;--d1:#0b2a66;--d2:#0a1630}
+body[data-pg=cal]{--a1:#00a3a3;--a2:#6ff7e4;--g:40,220,200;--d1:#063f45;--d2:#06202a}
+body[data-pg=life]{--a1:#16a34a;--a2:#a3ff6a;--g:110,230,90;--d1:#0b4a2a;--d2:#071f14}
+body[data-pg=biz]{--a1:#ff7a1a;--a2:#ffd36b;--g:255,150,50;--d1:#0d4a32;--d2:#06241a}
+body[data-pg=fin]{--a1:#0e9f6e;--a2:#ffd700;--g:230,200,60;--d1:#0c4a3a;--d2:#071f1a}
+body[data-pg=pas]{--a1:#7a2cff;--a2:#ff5fd8;--g:200,90,255;--d1:#3a0f6e;--d2:#170827}
+body[data-pg=prog]{--a1:#c08a12;--a2:#ffe08a;--g:255,200,80;--d1:#4a3508;--d2:#1f1604}
+header{background:linear-gradient(135deg,var(--a1),var(--a2))!important;border-bottom:2px solid color-mix(in srgb,var(--a2) 70%,#fff)!important;box-shadow:0 4px 30px rgba(var(--g),.6)!important;transition:background .6s}
+body::before{background:radial-gradient(28% 22% at 20% 30%,color-mix(in srgb,var(--a1) 60%,transparent),transparent 70%),radial-gradient(24% 20% at 80% 20%,color-mix(in srgb,var(--a2) 45%,transparent),transparent 70%),radial-gradient(30% 24% at 70% 75%,color-mix(in srgb,var(--a1) 40%,transparent),transparent 70%),radial-gradient(26% 20% at 25% 80%,color-mix(in srgb,var(--a2) 30%,transparent),transparent 70%)!important}
+.hero{background:radial-gradient(120% 90% at 100% 0%,rgba(var(--g),.32),transparent 60%),linear-gradient(150deg,var(--d1),var(--d2) 65%,#05080f)!important;border-color:rgba(var(--g),.45)!important;box-shadow:0 10px 28px rgba(var(--g),.3)!important}
+.hero h3{color:var(--a2)!important}.hn{text-shadow:0 0 16px rgba(var(--g),.8)!important}
+.qb button,button.p,#m .tabs button.on,.tabs .on{background:linear-gradient(135deg,var(--a1),var(--a2))!important;color:#06101f!important;box-shadow:0 0 14px rgba(var(--g),.55)!important}
+#nvi{background:linear-gradient(90deg,var(--a1),var(--a2))!important;box-shadow:0 0 12px rgba(var(--g),.95)!important}
+nav{box-shadow:0 -4px 22px rgba(var(--g),.4)!important}
+nav button.on{color:var(--a2)!important;text-shadow:0 0 10px rgba(var(--g),.8)!important}
+:is(.qs,.hero,.pc)::before{background:conic-gradient(from var(--ang),transparent 0 55%,var(--a1) 68%,var(--a2) 76%,#fff 78%,transparent 92%)!important}
+main .c::before{background:linear-gradient(135deg,rgba(var(--g),.85),transparent 35%,transparent 65%,rgba(var(--g),.45))!important}
+.trk i,.bar i{background:linear-gradient(90deg,var(--a1),var(--a2))!important;box-shadow:0 0 10px rgba(var(--g),.8)!important}
+/* Page banners */
+.pgb{position:relative;overflow:hidden;margin:12px 0 4px;padding:18px 16px;border-radius:20px;min-height:112px;color:#fff;
+ background:radial-gradient(90% 120% at 100% 50%,rgba(var(--g),.45),transparent 60%),linear-gradient(135deg,var(--d1),var(--d2));border:1px solid rgba(var(--g),.5);box-shadow:0 10px 30px rgba(var(--g),.35)}
+.pgb h2{position:relative;z-index:2;white-space:nowrap;margin:0;font-size:30px!important;border:0!important;padding:0;font-size:34px;letter-spacing:.04em;text-transform:uppercase;background:linear-gradient(180deg,#fff,var(--a2));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(var(--g),.8))}
+.pgb p{position:relative;z-index:2;margin:4px 0 0;color:#e3f2ff;font-size:14px;max-width:58%}.pgb{padding-right:126px!important}
+.pgb .art{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:64px;filter:drop-shadow(0 0 18px rgba(var(--g),.9))}
+.pgb .pt{position:absolute;bottom:-30px;font-size:20px;opacity:0;animation:ptup 5.5s linear infinite;pointer-events:none}
+@keyframes ptup{0%{transform:translateY(0) rotate(0);opacity:0}15%{opacity:.45}100%{transform:translateY(-170px) rotate(25deg);opacity:0}}
+/* Money: big $ with rising arrow */
+.mny{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:96px;height:96px;border-radius:50%;display:grid;place-items:center;font:700 58px 'Barlow Condensed';color:#06101f;background:radial-gradient(circle at 35% 30%,#fff6b0,#ffd700 45%,#b8860b);box-shadow:0 0 30px rgba(255,215,0,.8),inset 0 -6px 10px rgba(0,0,0,.25);animation:coin 4s ease-in-out infinite}
+@keyframes coin{0%,100%{transform:translateY(-50%) scale(1)}50%{transform:translateY(-56%) scale(1.06)}}
+.upa{position:absolute;right:104px;bottom:10px;font:700 30px Barlow;color:#7dff9a;text-shadow:0 0 12px #3dff7a;animation:upa 2.2s ease-in-out infinite}@keyframes upa{50%{transform:translateY(-8px)}}
+/* Music: spinning vinyl + equalizer */
+.vin{position:absolute;right:12px;top:50%;width:104px;height:104px;margin-top:-52px;border-radius:50%;animation:spin 3.2s linear infinite;
+ background:radial-gradient(circle,var(--a2) 0 13px,#111 14px 16px,transparent 17px),repeating-radial-gradient(circle,#161616 0 2px,#262626 3px 4px);box-shadow:0 0 26px rgba(var(--g),.8)}
+.eq{display:flex;align-items:flex-end;gap:4px;height:28px;margin-top:10px}.eq i{width:6px;height:100%;border-radius:3px;background:linear-gradient(180deg,var(--a2),var(--a1));transform-origin:bottom;animation:eq 1s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:-.3s}.eq i:nth-child(3){animation-delay:-.6s}.eq i:nth-child(4){animation-delay:-.15s}.eq i:nth-child(5){animation-delay:-.45s}.eq i:nth-child(6){animation-delay:-.75s}.eq i:nth-child(7){animation-delay:-.2s}
+@keyframes eq{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
+/* Heartbeat for Lifestyle */
+.hb{position:absolute;right:0;bottom:8px;width:60%;height:50px;opacity:.9}.hb path{fill:none;stroke:var(--a2);stroke-width:3;stroke-dasharray:420;stroke-dashoffset:420;filter:drop-shadow(0 0 6px rgba(var(--g),1));animation:beat2 2.4s linear infinite}
+@keyframes beat2{to{stroke-dashoffset:-420}}
+/* Artist of the week */
+.aotw{display:flex;gap:14px;align-items:center;margin-top:10px}.aotw .vin{position:relative;right:auto;top:auto;margin:0;flex:0 0 84px;width:84px;height:84px}
+.aotw b{font:700 26px 'Barlow Condensed';display:block}
+.lsn{margin-top:10px;width:100%}
+/* Life map */
+.lm{position:fixed;inset:0;z-index:85;overflow:auto;color:#eaf6ff;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 40px;animation:fade .2s both;background:radial-gradient(80% 50% at 50% 0%,rgba(255,200,80,.25),transparent),linear-gradient(180deg,#140f2e,#05070f)}
+.lm .hd{display:flex;justify-content:space-between;align-items:center}.lm .hd button{min-height:0;padding:6px 12px}
+.age{position:relative;margin:16px 0;padding:16px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,211,107,.35)}
+.age .yr{display:flex;align-items:baseline;gap:10px}.age .yr b{font:700 46px 'Barlow Condensed';background:linear-gradient(180deg,#fff,#ffd36b);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(255,200,80,.7))}
+.age .yr span{color:#cbb98a;font-size:13px}
+.lg{display:flex;gap:10px;align-items:center;margin:8px 0}.lg button.ck{flex:0 0 30px;width:30px;height:30px;min-height:0;padding:0;border-radius:50%;border:2px solid #ffd36b;background:none;color:#04210f;font-weight:900}
+.lg.dn button.ck{background:#4fd18b;border-color:#4fd18b}.lg.dn span{text-decoration:line-through;opacity:.6}.lg span{flex:1}.lg .x{min-height:0;padding:2px 8px;background:none;border:0;color:#8d8a7a}
+.sug{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.sug button{min-height:0;padding:5px 10px;border-radius:999px;font-size:12.5px;background:rgba(255,211,107,.12);border:1px dashed rgba(255,211,107,.5);color:#ffe9a8}
+@media(prefers-reduced-motion:reduce){.pgb .pt,.mny,.upa,.vin,.eq i,.hb path{animation:none}}
+</style>
+<script>
+(()=>{
+const t0=()=>today(),bz=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
+/* Page banners */
+const PB={cal:['Schedule','Own your time. Every block is a choice.','🗓️',['⏰','✨','📍','⭐']],
+ life:['Lifestyle','Fuel, move, recover. Road to 190.','💪',['💧','🔥','🐾','🥗'],'hb'],
+ fin:['Money moves','Every dollar has a job. Stack it.','',['💵','💰','📈','🪙','💸'],'money'],
+ pas:['Passions','Music, film, community. The fun stuff.','',['🎵','🎶','🎧','✨','💿'],'vinyl'],
+ prog:['Trophy room','Every rep, every lead, every dollar counts.','🏆',['✨','⭐','🏅','✨']]};
+function banner(){const b=PB[tab];if(!b)return'';const pts=Array.from({length:8},(_,i)=>`<span class="pt" style="left:${6+i*11}%;animation-delay:${(i*.7).toFixed(1)}s">${b[3][i%b[3].length]}</span>`).join('');
+ const art=b[4]=='money'?'<span class="upa">▲</span><span class="mny">$</span>':b[4]=='vinyl'?'<span class="vin"></span>':`<span class="art">${b[2]}</span>`;
+ const extra=b[4]=='hb'?'<svg class="hb" viewBox="0 0 300 50" preserveAspectRatio="none"><path d="M0 30 H90 L105 30 L115 8 L128 46 L140 18 L150 30 H300"/></svg>':b[4]=='vinyl'?'<div class="eq">'+'<i></i>'.repeat(7)+'</div>':'';
+ return`<div class="pgb">${pts}<h2>${b[0]}</h2><p>${b[1]}</p>${extra}${art}</div>`}
+
+/* Artist of the week */
+const wkKey=()=>wk()[0];S.art=S.art||{};
+const G2=G;G=function(){const g=G2(),b=Object.keys(S.art||{}).length*30;if(b){g.xp+=b;g.lv=Math.floor(Math.sqrt(g.xp/50))+1;g.lo=50*(g.lv-1)**2;g.hi=50*g.lv*g.lv}return g};
+window.heardArtist=function(n){S.art[wkKey()]=n;save();bz([20,40,20]);window.confetti&&confetti();render()};
+function artistCard(){const R=S.recs||{},a=R.artist,done=S.art[wkKey()];
+ if(!a)return`<div class="hero"><h3>🎤 Artist of the week</h3><div class="aotw"><span class="vin"></span><div><b>Coming soon</b><div class="mu">Every week you get one new artist to try, based on your taste. Listen once to earn +30 XP.</div></div></div></div>`;
+ return`<div class="hero"><h3>🎤 Artist of the week · ${esc(R.date||'')}</h3><div class="aotw"><span class="vin"></span><div style="min-width:0"><b>${esc(a.name)}</b><div class="mu">${esc(a.why||'')}</div>${a.url?`<a class="chip" href="${esc(a.url)}" target="_blank" rel="noopener" style="background:#1db954;color:#04210f;text-decoration:none;margin-top:6px">▶ Open in Spotify</a>`:''}</div></div>
+ ${(R.items||[]).map(x=>`<div class="mp"><span class="cv">🎵</span><div><b>${esc(x.title)}</b><small>${esc(x.by||a.name)}${x.why?' · '+esc(x.why):''}</small></div>${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener">Play</a>`:''}</div>`).join('')}
+ ${done?`<div class="chip g" style="margin-top:10px">✓ You checked out ${esc(done)} this week · +30 XP</div>`:`<button class="p lsn" onclick="heardArtist('${esc(a.name).replace(/'/g,"&#39;")}')">I listened to ${esc(a.name)} · +30 XP</button>`}</div>`}
+if(typeof PV!='undefined'&&PV.music){const pm=PV.music;PV.music=function(){return artistCard()+pm.apply(this,arguments)}}
+
+/* Life map: goals at 35, 40, 50 */
+S.life=S.life||{g:{35:['Weigh 185–190 lbs','Out of daily physical labor','Tropical Terrain runs without me','Multiple income streams','Credit score in the 700s','Buy a home','Solid savings','Ready to start a family','Lamborghini, with finances stable'].map(t=>({t,d:0})),40:[],50:[]}};
+const SUG={35:['$250k business revenue','First full-time crew','Emergency fund: 6 months'],40:['$1M business revenue','Own a rental property','Home equity growing','Run a half marathon','Kids’ college fund started','Business with a manager running day-to-day','Travel abroad every year'],
+ 50:['Mortgage paid off','Financially free: work is optional','Multiple properties','Mentor young entrepreneurs in St. Pete','Healthiest version of me at 50','Host a yearly music event']};
+const ageNow=()=>{const b=S.life.b;if(!b)return 32;const d=new Date(),x=pd(b);let a=d.getFullYear()-x.getFullYear();if(d<new Date(d.getFullYear(),x.getMonth(),x.getDate()))a--;return a};
+function untilAge(n){const b=S.life.b;if(!b)return`about ${n-32} years`;const x=pd(b),tg=new Date(x.getFullYear()+n,x.getMonth(),x.getDate()),days=Math.ceil((tg-new Date())/864e5);if(days<=0)return'reached';const y=Math.floor(days/365),m=Math.floor(days%365/30.4);return(y?y+' yr ':'')+m+' mo · '+days.toLocaleString()+' days'}
+window.openLifeMap=function(){const o=document.createElement('div');o.className='lm';
+ const draw=()=>{const L=S.life;o.innerHTML=`<div class="hd"><h2 style="border:0;padding:0;margin:0">🗺️ Life map</h2><button class="p">Done</button></div>
+ <div class="mu" style="color:#cbb98a">Where you’re headed at 35, 40 and 50. Check them off as you get there.</div>
+ <div class="r" style="margin-top:10px;flex-wrap:nowrap"><label style="flex:0 0 auto;margin:0;color:#cbb98a">Your birthday</label><input type="date" id="lmb" value="${L.b||''}"></div>
+ ${[35,40,50].map(n=>{const gs=L.g[n]||[],dn=gs.filter(x=>x.d).length;return`<div class="age"><div class="yr"><b>${n}</b><span>${untilAge(n)}${gs.length?' · '+dn+'/'+gs.length+' done':''}</span></div>
+  <div class="bar" style="margin:8px 0"><i style="width:${gs.length?dn/gs.length*100:0}%"></i></div>
+  ${gs.map((x,i)=>`<div class="lg${x.d?' dn':''}"><button class="ck" data-a="ck" data-n="${n}" data-i="${i}">${x.d?'✓':''}</button><span>${esc(x.t)}</span><button class="x" data-a="rm" data-n="${n}" data-i="${i}">✕</button></div>`).join('')||'<div class="mu" style="color:#cbb98a">No goals yet. Tap an idea below or write your own.</div>'}
+  <div class="r" style="margin-top:8px;flex-wrap:nowrap"><input placeholder="Add a goal for ${n}" data-in="${n}"><button class="s p" data-a="add" data-n="${n}">Add</button></div>
+  <div class="sug">${SUG[n].filter(t=>!gs.some(x=>x.t==t)).map(t=>`<button data-a="sug" data-n="${n}" data-t="${esc(t)}">+ ${esc(t)}</button>`).join('')}</div></div>`}).join('')}`;
+  o.querySelector('.hd button').onclick=()=>{o.remove();render()};
+  o.querySelector('#lmb').onchange=e=>{S.life.b=e.target.value;save();draw()};
+  o.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const n=b.dataset.n,a=b.dataset.a,gs=S.life.g[n]=S.life.g[n]||[];
+   if(a=='ck'){const g=gs[+b.dataset.i];g.d=g.d?0:t0();if(g.d){bz([20,40,20]);window.confetti&&confetti()}}
+   if(a=='rm')gs.splice(+b.dataset.i,1);
+   if(a=='add'){const v=o.querySelector(`[data-in="${n}"]`).value.trim();if(!v)return;gs.push({t:v,d:0})}
+   if(a=='sug')gs.push({t:b.dataset.t,d:0});save();draw()})};
+ document.body.appendChild(o);draw()};
+
+/* Apply page identity after every render */
+const base=render;render=function(){base();document.body.dataset.pg=tab;const m=$('m');
+ if(PB[tab]&&!m.querySelector('.pgb'))m.insertAdjacentHTML('afterbegin',banner());
+ const st=document.querySelector('#m .st');if(st&&!st.dataset.z){st.dataset.z=1;const L=S.life.g,tot=[35,40,50].reduce((a,n)=>a+(L[n]||[]).length,0),dn=[35,40,50].reduce((a,n)=>a+(L[n]||[]).filter(x=>x.d).length,0);
+  st.insertAdjacentHTML('beforeend',`<button class="sb" onclick="openLifeMap()"><div class="ring" style="background:linear-gradient(135deg,#ffd36b,#ff7a3d)"><span>🗺️</span><b class="ct" style="background:#ffd36b;color:#2b1708">${dn}/${tot}</b></div>Life map</button>`);
+  if(S.recs&&S.recs.artist&&!S.art[wkKey()])st.insertAdjacentHTML('afterbegin',`<button class="sb hot" onclick="psub='music';go('pas')"><div class="ring"><span>🎤</span><b class="ct">1</b></div>New artist</button>`)}};
+/* Life map link in Trophy room */
+const pg0=prog;prog=function(){return pg0().replace('<h2>Attributes</h2>','<button class="p" style="width:100%;margin:10px 0" onclick="openLifeMap()">🗺️ Open your life map: 35 · 40 · 50</button><h2>Attributes</h2>')};
 render();
 })();
 </script>
