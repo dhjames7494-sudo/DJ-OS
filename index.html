@@ -1132,7 +1132,7 @@ render();
 .spk .ln{fill:none;stroke:#6fd0ff;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px #6fd0ff)}
 .spk .ar{fill:url(#spg)}.spk circle{fill:#fff}
 /* Weekly recap stories */
-.rc{position:fixed;inset:0;z-index:90;color:#fff;display:flex;flex-direction:column;background:radial-gradient(120% 80% at 80% 0%,#2f7bff,transparent 60%),radial-gradient(100% 70% at 0% 100%,#7a5cff,transparent 60%),#06101f;animation:fade .25s both;user-select:none}
+.rc{position:fixed;inset:0;z-index:90;color:#fff;display:flex;flex-direction:column;background:radial-gradient(120% 80% at 80% 0%,#2f7bff,transparent 60%),radial-gradient(100% 70% at 0% 100%,#ff3d7f,transparent 60%),#06101f;animation:fade .25s both;user-select:none}
 .rc .bars{display:flex;gap:4px;padding:calc(10px + env(safe-area-inset-top,0px)) 10px 0}.rc .bars i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}.rc .bars i b{display:block;height:100%;width:0;background:#fff}
 .rc .bars i.dn b{width:100%}.rc .bars i.on b{animation:fillb var(--d,4.5s) linear forwards}
 @keyframes fillb{to{width:100%}}
@@ -1241,7 +1241,7 @@ render();
 <script>
 (()=>{
 const t0=()=>today(),bz=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}},M=x=>'$'+Math.round(x).toLocaleString();
-CATS.dj=CATS.dj||['DJ practice','#7a5cff'];
+CATS.dj=CATS.dj||['DJ practice','#ff3d7f'];
 
 /* ---------- 1. Daily backup nudge ---------- */
 function backupNag(){if(S.bkNag==t0())return;const lb=S.lastBackup;if(lb&&lb>=addD(t0(),-1))return;S.bkNag=t0();save();
