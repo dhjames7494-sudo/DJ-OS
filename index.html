@@ -817,4 +817,128 @@ render();
 setInterval(()=>{if(tab=='home'&&!document.querySelector('.ov')&&!document.activeElement.matches('input,textarea,select'))render()},60000);
 })();
 </script>
+<style>
+/* ===== Section heroes ===== */
+.hero{position:relative;overflow:hidden;border-radius:18px;padding:16px;margin:10px 0;color:#eaf6ff;background:radial-gradient(120% 90% at 100% 0%,rgba(111,208,255,.3),transparent 60%),linear-gradient(150deg,#0b2a66,#0a1630 65%,#06101f);border:1px solid rgba(111,208,255,.4);box-shadow:0 10px 28px rgba(20,80,200,.4)}
+.hero .mu{color:#a9c8e6}.hero h3{color:#9fdcff;margin:0 0 6px;letter-spacing:.06em;text-transform:uppercase;font-size:14px}
+.hn{font:700 44px 'Barlow Condensed',sans-serif;line-height:1;text-shadow:0 0 16px rgba(111,208,255,.7)}
+.hrow{display:flex;gap:14px;align-items:center}
+.chip{display:inline-block;font:700 12px Barlow;padding:3px 9px;border-radius:999px;background:rgba(111,208,255,.18);color:#9fdcff;margin:2px 4px 2px 0}
+.chip.g{background:rgba(79,209,139,.2);color:#7ff0b0}.chip.r{background:rgba(255,90,90,.2);color:#ff9d9d}.chip.y{background:rgba(255,200,80,.2);color:#ffe08a}
+.qb{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.qb button{flex:1;min-height:40px;border:0;color:#04121f;background:linear-gradient(135deg,#2f7bff,#6fd0ff);box-shadow:0 0 12px rgba(80,170,255,.5)}
+/* Bottle / jar with waves */
+.jar{position:relative;flex:0 0 auto;width:86px;height:130px;border-radius:18px 18px 22px 22px;border:3px solid rgba(160,220,255,.7);overflow:hidden;background:rgba(255,255,255,.05);box-shadow:inset 0 0 18px rgba(111,208,255,.25),0 0 18px rgba(80,170,255,.35)}
+.jar.sm{width:70px;height:96px;border-radius:14px 14px 18px 18px}
+.jar .lq{position:absolute;left:0;right:0;bottom:0;height:calc(var(--h)*1%);background:linear-gradient(180deg,#6fd0ff,#2f7bff);transition:height 1s cubic-bezier(.2,.9,.3,1.1)}
+.jar.gold .lq{background:linear-gradient(180deg,#ffe08a,#d09a1e)}
+.jar .lq::before,.jar .lq::after{content:'';position:absolute;left:-50%;top:-10px;width:200%;height:20px;background:radial-gradient(ellipse at 25% 100%,transparent 9px,#6fd0ff 10px) 0 0/40px 20px repeat-x;animation:wave 2.4s linear infinite}
+.jar.gold .lq::before,.jar.gold .lq::after{background:radial-gradient(ellipse at 25% 100%,transparent 9px,#ffe08a 10px) 0 0/40px 20px repeat-x}
+.jar .lq::after{opacity:.5;animation-duration:3.6s;animation-direction:reverse;top:-7px}
+@keyframes wave{to{transform:translateX(40px)}}
+.jar b{position:absolute;inset:0;display:grid;place-items:center;font:700 20px 'Barlow Condensed';color:#fff;text-shadow:0 1px 6px #0009;z-index:2}
+.jars{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 2px;scrollbar-width:none}.jars::-webkit-scrollbar{display:none}
+.jw{flex:0 0 auto;width:96px;text-align:center;font-size:12px}.jw .jar{margin:0 auto 6px}
+/* Gauge */
+.gg{position:relative;width:240px;height:190px;margin:4px auto 0}.tabs button{flex:0 0 auto}
+.gg svg{overflow:visible}.ndl{transform-origin:120px 120px;animation:ndl 1.4s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes ndl{from{transform:rotate(var(--f))}}
+.gg .v{position:absolute;left:0;right:0;top:134px;text-align:center}
+/* Week dots, tokens, track */
+.wd{display:flex;justify-content:space-between;gap:4px;margin-top:10px}.wd div{flex:1;text-align:center;font-size:11px;color:#a9c8e6}
+.wd span{display:grid;place-items:center;height:38px;border-radius:12px;margin-bottom:3px;background:rgba(255,255,255,.07);font-size:18px}
+.wd .on span{background:linear-gradient(160deg,#ff9a3d,#ff4d4d);box-shadow:0 0 14px rgba(255,120,40,.7)}.wd .gd span{background:linear-gradient(160deg,#ffe08a,#d09a1e);box-shadow:0 0 12px rgba(255,200,80,.6)}
+.wd .td span{outline:2px solid #6fd0ff}
+.tk{display:flex;gap:10px;margin-top:10px}.tk span{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:radial-gradient(circle at 35% 30%,#ffe08a,#c98a14);box-shadow:0 0 14px rgba(255,190,60,.6)}
+.tk span.u{filter:grayscale(1);opacity:.35;box-shadow:none}.tk span.x{background:radial-gradient(circle at 35% 30%,#ff9d9d,#c0392b);box-shadow:0 0 14px rgba(255,80,80,.7)}
+.trk{position:relative;height:14px;border-radius:7px;background:rgba(255,255,255,.1);margin:34px 6px 22px}
+.trk i{position:absolute;left:0;top:0;bottom:0;border-radius:7px;background:linear-gradient(90deg,#2f7bff,#6fd0ff);box-shadow:0 0 10px #6fd0ff;width:calc(var(--p)*1%);transition:width 1.2s cubic-bezier(.2,.9,.3,1)}
+.trk .me{position:absolute;top:-30px;left:calc(var(--p)*1%);transform:translateX(-50%);font-size:24px;transition:left 1.2s cubic-bezier(.2,.9,.3,1)}
+.trk .fl2{position:absolute;top:18px;transform:translateX(-50%);font-size:11px;color:#a9c8e6;white-space:nowrap}.trk .fl2::before{content:'';position:absolute;left:50%;top:-22px;width:2px;height:18px;background:rgba(255,255,255,.35)}
+/* Funnel */
+.fn{margin-top:8px}.fn div{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:13px}
+.fn em{font-style:normal;width:92px;flex:0 0 92px;color:#a9c8e6}.fn i{display:block;height:22px;border-radius:6px;min-width:22px;background:var(--c);box-shadow:0 0 10px color-mix(in srgb,var(--c) 70%,transparent);transform-origin:left;animation:grow .8s cubic-bezier(.2,.9,.3,1.1) both;animation-delay:var(--d)}
+.fn b{font:700 16px 'Barlow Condensed'}
+@keyframes grow{from{transform:scaleX(0)}}
+.dn{position:relative;width:120px;height:120px;flex:0 0 120px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--p)*1%),rgba(255,255,255,.1) 0);box-shadow:0 0 18px color-mix(in srgb,var(--c) 50%,transparent)}
+.dn::before{content:'';position:absolute;inset:12px;border-radius:50%;background:#0a1630}.dn div{position:relative;text-align:center;line-height:1.1}
+.dn b{font:700 26px 'Barlow Condensed'}
+@media(prefers-reduced-motion:reduce){.jar .lq::before,.jar .lq::after,.ndl,.fn i{animation:none}}
+</style>
+<script>
+(()=>{
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const bz=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
+const M=x=>'$'+Math.round(x).toLocaleString(),cl=(x,a,b)=>Math.max(a,Math.min(b,x));
+const wrap=(o,k,h)=>{const f=o[k];if(f)o[k]=function(){return h()+f.apply(this,arguments)}};
+let lx=innerWidth/2,ly=innerHeight/2;document.addEventListener('pointerdown',e=>{lx=e.clientX;ly=e.clientY},{passive:true,capture:true});
+function pop(txt,col){if(RM)return;const f=document.createElement('div');f.className='xpf';f.textContent=txt;if(col)f.style.color=col;f.style.left=cl(lx-30,10,innerWidth-140)+'px';f.style.top=(ly-90)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1150)}
+const party=()=>window.confetti&&confetti();
+const dayN=['M','T','W','T','F','S','S'];
+
+/* ---------- Lifestyle ---------- */
+wrap(L,'water',()=>{const t=today(),w=S.water[t]||0,p=cl(w/S.target*100,0,100),days=wk();
+ return`<div class="hero"><div class="hrow"><div class="jar" onclick="addW(S.bottle)" style="--h:${p}"><div class="lq"></div><b>${Math.round(p)}%</b></div>
+ <div style="flex:1"><h3>Hydration</h3><div class="hn">${w}<span style="font-size:20px"> oz</span></div><div class="mu">${p>=100?'Goal smashed 💧':Math.max(0,S.target-w)+' oz to go · tap the bottle to add '+S.bottle+' oz'}</div></div></div>
+ <div class="wd">${days.map((d,i)=>`<div class="${(S.water[d]||0)>=S.target?'on':''}${d==t?' td':''}"><span>${(S.water[d]||0)>=S.target?'💧':''}</span>${dayN[i]}</div>`).join('')}</div>
+ <div class="qb">${[8,16,24,32].map(o=>`<button onclick="addW(${o})">+${o}</button>`).join('')}</div></div>`});
+wrap(L,'body',()=>{const ws=[...S.weights].sort((a,b)=>a.date.localeCompare(b.date));if(!ws.length)return`<div class="hero"><h3>Weight journey</h3><div class="hn">218 → 190</div><div class="mu">Log your first weigh-in below to start the tracker.</div></div>`;
+ const st=ws[0].lbs,cur=ws[ws.length-1].lbs,pv=ws.length>1?ws[ws.length-2].lbs:cur,lost=st-cur,span=Math.max(1,st-185),p=cl(lost/span*100,0,100),p190=cl((st-190)/span*100,0,100),d=cur-pv;
+ return`<div class="hero"><h3>Weight journey</h3><div class="hrow"><div style="flex:1"><div class="hn">${lost>0?'−'+lost.toFixed(1):'0'}<span style="font-size:20px"> lbs down</span></div><div class="mu">Now ${cur} · ${Math.max(0,cur-190).toFixed(1)} to 190</div></div>${ws.length>1?`<span class="chip ${d<0?'g':d>0?'r':''}">${d<0?'▼ '+(-d).toFixed(1):d>0?'▲ '+d.toFixed(1):'± 0'} last weigh-in</span>`:''}</div>
+ <div class="trk" style="--p:${p}"><i></i><span class="me">🏃</span><span class="fl2" style="left:0">${st}</span><span class="fl2" style="left:${p190}%">190 🏁</span><span class="fl2" style="left:100%">185 🏆</span></div></div>`});
+wrap(L,'train',()=>{const w=wk(),t=today(),c=S.workouts.filter(x=>w.includes(x.date)).length,tg=wkTarget(),p=cl(c/tg*100,0,100);
+ return`<div class="hero"><div class="hrow"><div class="dn" style="--p:${p};--c:${c>=tg?'#4fd18b':'#ff7a3d'}"><div><b>${c}/${tg}</b><br><span class="mu">this week</span></div></div><div style="flex:1"><h3>Training</h3><div style="font-weight:600">${c>=tg?'Weekly target hit. Anything else is bonus 💪':(tg-c)+' more to hit this week'}</div><div class="mu">+50 XP every workout</div></div></div>
+ <div class="wd">${w.map((d,i)=>{const on=S.workouts.some(x=>x.date==d),r=S.rest[d];return`<div class="${on?'on':''}${d==t?' td':''}"><span>${on?'🔥':r?'😴':''}</span>${dayN[i]}</div>`}).join('')}</div></div>`});
+wrap(L,'food',()=>{const w=wk(),c=S.meals.filter(x=>w.includes(x.date)).length;
+ return`<div class="hero"><h3>Meals-out tokens</h3><div class="mu">You get 3 a week. Each meal out spends one.</div><div class="tk">${[0,1,2].map(i=>`<span class="${i<c?'u':''}">🍔</span>`).join('')}${c>3?Array.from({length:c-3},()=>'<span class="x">✖</span>').join(''):''}</div>
+ <div style="margin-top:10px;font-weight:600">${c<3?(3-c)+' token'+(3-c==1?'':'s')+' left this week':c==3?'All tokens used. Meal prep wins the rest of the week.':'Over by '+(c-3)+'. Reset Monday.'}</div></div>`});
+wrap(L,'sleep',()=>{const w=wk(),t=today(),last=S.sleep[S.sleep.length-1];let h=null;if(last){const a=last.b.split(':'),b=last.w.split(':');let m=(+b[0]*60+ +b[1])-(+a[0]*60+ +a[1]);if(m<=0)m+=1440;h=m/60}
+ return`<div class="hero"><h3>Sleep & early wake</h3><div class="hrow"><div style="flex:1"><div class="hn">${h!=null?h.toFixed(1):'–'}<span style="font-size:20px"> hrs</span></div><div class="mu">${last?'Up at '+last.w+(last.w<='05:15'?' · Early Riser ✓':''):'Log last night below'}</div></div><span style="font-size:42px">${last&&last.w<='05:15'?'🌅':'🌙'}</span></div>
+ <div class="wd">${w.map((d,i)=>{const s=S.sleep.find(x=>x.date==d);return`<div class="${s?(s.w<='05:15'?'gd':'on'):''}${d==t?' td':''}"><span>${s?(s.w<='05:15'?'🌅':'✓'):''}</span>${dayN[i]}</div>`}).join('')}</div></div>`});
+
+/* ---------- Business ---------- */
+wrap(B,'leads',()=>{const ls=S.leads,t=today(),cnt={};ST.forEach(s=>cnt[s]=ls.filter(l=>l.st==s).length);const mx=Math.max(1,...Object.values(cnt)),dec=cnt.Won+cnt.Lost,wr=dec?Math.round(cnt.Won/dec*100):null,
+ due=ls.filter(l=>l.fu&&l.fu<=t&&l.st!='Won'&&l.st!='Lost'&&!l.pause&&!l.stop).length,wkn=ls.filter(l=>wk().some(d=>(l.date||l.created||'').slice(0,10)==d)).length;
+ return`<div class="hero"><div class="hrow"><div style="flex:1"><h3>Pipeline</h3><div class="hn">${ls.filter(l=>l.st!='Won'&&l.st!='Lost').length}<span style="font-size:20px"> open</span></div></div><div style="text-align:right">${wr!=null?`<span class="chip ${wr>=40?'g':'y'}">🏆 ${wr}% win rate</span><br>`:''}${due?`<span class="chip r">⏰ ${due} follow-up${due>1?'s':''} due</span>`:`<span class="chip g">✓ follow-ups clear</span>`}</div></div>
+ <div class="fn">${ST.map((s,i)=>`<div><em>${s}</em><i style="--c:${SC[s]};width:${cnt[s]/mx*70}%;--d:${i*.08}s"></i><b>${cnt[s]}</b></div>`).join('')}</div></div>`});
+wrap(B,'jobs',()=>{const rev=S.jobs.reduce((a,j)=>a+(+j.rev||0),0),cost=S.jobs.reduce((a,j)=>a+(+j.cost||0),0),m=rev?(rev-cost)/rev*100:0,goal=[1e4,25e3,5e4,1e5,25e4,5e5,1e6].find(x=>x>rev)||1e6,p=cl(rev/goal*100,0,100),mc=m>=35?'#4fd18b':m>=30?'#ffc94d':'#ff5a5a';
+ return`<div class="hero"><div class="hrow"><div style="flex:1"><h3>Revenue race</h3><div class="hn" style="font-size:38px">${M(rev)}</div><div class="mu">Next stop ${M(goal)} · ${M(goal-rev)} to go</div></div>${rev?`<div class="dn" style="--p:${cl(m,0,100)};--c:${mc};width:96px;height:96px;flex-basis:96px"><div><b style="font-size:22px">${m.toFixed(0)}%</b><br><span class="mu" style="font-size:11px">margin</span></div></div>`:''}</div>
+ <div class="trk" style="--p:${p};margin-bottom:10px"><i></i><span class="me">🚚</span></div><div class="mu">${S.jobs.length} job${S.jobs.length==1?'':'s'} logged · ${m>=35?'Margins in the target zone 🔥':rev?'Aim for 35%+ margin':'Log a finished job to start the race'}</div></div>`});
+
+/* ---------- Finances ---------- */
+const band=s=>s>=800?['Exceptional','#4fd18b']:s>=740?['Very good','#8ee06a']:s>=670?['Good','#ffd24d']:s>=580?['Fair','#ff9a3d']:['Building','#ff5a5a'];
+let lastCS=null;
+wrap(FV,'credit',()=>{const cr=[...FN().credit].sort((a,b)=>a.date.localeCompare(b.date));if(!cr.length)return`<div class="hero"><h3>Credit score</h3><div class="mu">Log your score below and watch the needle move.</div></div>`;
+ const s=cr[cr.length-1].s,f0=cr[0].s,ang=x=>cl((x-300)/550,0,1)*180-90,[bn,bc]=band(s),from=lastCS==null?-90:ang(lastCS),nx=[580,670,740,800].find(x=>x>s);lastCS=s;
+ const seg=(a,b,c)=>{const p=x=>{const r=(cl((x-300)/550,0,1)*180-180)*Math.PI/180;return[120+100*Math.cos(r),120+100*Math.sin(r)]},[x1,y1]=p(a),[x2,y2]=p(b);return`<path d="M${x1} ${y1} A100 100 0 0 1 ${x2} ${y2}" stroke="${c}" stroke-width="16" fill="none"/>`};
+ return`<div class="hero"><h3>Credit score</h3><div class="gg"><svg width="240" height="130">${seg(300,579,'#ff5a5a')}${seg(580,669,'#ff9a3d')}${seg(670,739,'#ffd24d')}${seg(740,799,'#8ee06a')}${seg(800,850,'#4fd18b')}
+ <g class="ndl" style="--f:${from}deg;transform:rotate(${ang(s)}deg)"><line x1="120" y1="120" x2="120" y2="38" stroke="#fff" stroke-width="4" stroke-linecap="round" style="filter:drop-shadow(0 0 6px #fff)"/></g><circle cx="120" cy="120" r="9" fill="#fff"/></svg>
+ <div class="v"><div class="hn">${s}</div></div></div><div style="text-align:center;margin-top:4px"><span class="chip" style="background:${bc}33;color:${bc}">${bn}</span>${cr.length>1?`<span class="chip ${s-f0>=0?'g':'r'}">${s-f0>=0?'▲ +':'▼ '}${s-f0} since ${cr[0].date}</span>`:''}${nx?`<span class="chip">${nx-s} pts to ${band(nx)[0]}</span>`:''}</div></div>`});
+wrap(FV,'save',()=>{const gs=FN().goals,tot=gs.reduce((a,g)=>a+sum(g.dep||[]),0);
+ return`<div class="hero"><h3>Savings</h3><div class="hn">${M(tot)}</div><div class="mu">saved across ${gs.length} goal${gs.length==1?'':'s'}${gs.length?' · tap a quick-add to stash cash':''}</div>
+ ${gs.length?`<div class="jars" style="margin-top:12px">${gs.map((g,i)=>{const s=sum(g.dep||[]),p=g.target?cl(s/g.target*100,0,100):0;return`<div class="jw"><div class="jar sm gold" style="--h:${p}"><div class="lq"></div><b>${g.target?Math.round(p)+'%':'💰'}</b></div><b>${esc(g.name)}</b><div class="mu">${M(s)}${g.target?' / '+M(g.target):''}</div><div class="qb" style="margin-top:4px">${[20,100].map(a=>`<button class="s" onclick="stash(${i},${a})">+${a}</button>`).join('')}</div></div>`}).join('')}</div>`:''}</div>`});
+window.stash=function(i,a){const g=FN().goals[i];g.dep=g.dep||[];g.dep.push({d:today(),a});save();render()};
+wrap(FV,'pause',()=>{const p=FN().pause,sk=p.filter(x=>x.res=='Skipped'),bo=p.filter(x=>x.res=='Bought').length,kept=sum(sk),wr=sk.length+bo?Math.round(sk.length/(sk.length+bo)*100):null;
+ return`<div class="hero"><div class="hrow"><div class="jar gold" style="--h:${cl(kept/Math.max(500,Math.ceil((kept+1)/500)*500)*100,4,100)}"><div class="lq"></div><b>🛡️</b></div><div style="flex:1"><h3>The vault</h3><div class="hn" style="font-size:38px">${M(kept)}</div><div class="mu">kept by not buying</div>${wr!=null?`<span class="chip g">💪 ${wr}% willpower</span>`:''}</div></div></div>`});
+wrap(FV,'month',()=>{const f=FN(),ti=sum(mo(f.inc)),te=sum(mo(f.exp)),left=ti-te,p=ti?cl(te/ti*100,0,100):0,c=!ti?'#6fd0ff':p<70?'#4fd18b':p<90?'#ffc94d':'#ff5a5a',dl=new Date(new Date().getFullYear(),new Date().getMonth()+1,0).getDate()-new Date().getDate()+1;
+ return`<div class="hero"><div class="hrow"><div class="dn" style="--p:${p};--c:${c}"><div><b>${ti?Math.round(p)+'%':'–'}</b><br><span class="mu" style="font-size:11px">spent</span></div></div><div style="flex:1"><h3>This month</h3><div class="hn" style="font-size:36px;color:${left<0?'#ff9d9d':'#eaf6ff'}">${left<0?'−':''}${M(Math.abs(left))}</div><div class="mu">${left>=0?'left to work with':'over this month'} · ${dl} day${dl>1?'s':''} left${left>0?' · about '+M(left/dl)+'/day':''}</div></div></div></div>`});
+
+/* ---------- Celebrate wins anywhere ---------- */
+function snap(){const f=FN(),cr=[...f.credit].sort((a,b)=>a.date.localeCompare(b.date)),ws=[...S.weights].sort((a,b)=>a.date.localeCompare(b.date));
+ return{cs:cr.length?cr[cr.length-1].s:null,cn:cr.length,w:ws.length?ws[ws.length-1].lbs:null,wn:ws.length,sv:f.goals.reduce((a,g)=>a+sum(g.dep||[]),0),gp:f.goals.map(g=>g.target?Math.floor(sum(g.dep||[])/g.target*4):0),
+  kept:sum(f.pause.filter(x=>x.res=='Skipped')),won:S.leads.filter(l=>l.st=='Won').length,rev:S.jobs.reduce((a,j)=>a+(+j.rev||0),0),wo:S.workouts.length,mo:sum(mo(f.inc))}}
+let P=null;const base=render;
+render=function(){base();const N=snap();
+ if(P){
+  if(N.cn>P.cn&&P.cs!=null&&N.cs>P.cs){pop('+'+(N.cs-P.cs)+' pts 📈','#7ff0b0');party()}
+  if(N.wn>P.wn&&P.w!=null&&N.w<P.w){pop('−'+(P.w-N.w).toFixed(1)+' lbs 🔥','#7ff0b0');bz([20,40,20])}
+  if(N.sv>P.sv){pop('+'+M(N.sv-P.sv)+' saved 💰','#ffe08a');bz(15);if(N.gp.some((g,i)=>g>(P.gp[i]||0)))party()}
+  if(N.kept>P.kept){pop('+'+M(N.kept-P.kept)+' kept 🛡️','#ffe08a');party()}
+  if(N.won>P.won){pop('Job won 🤝','#7ff0b0');party()}
+  if(N.rev>P.rev)pop('+'+M(N.rev-P.rev)+' revenue 🚚','#7ff0b0');
+  if(N.wo>P.wo)bz([15,30,15]);
+  if(N.mo>P.mo)pop('+'+M(N.mo-P.mo)+' income','#7ff0b0')}
+ P=N};
+render();
+})();
+</script>
 </body></html>
