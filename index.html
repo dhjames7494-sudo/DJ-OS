@@ -83,7 +83,13 @@ let tab='home',sub={lifestyle:'water',business:'leads'},calDay=today(),warnKey='
 const TABS=[['home','Home'],['cal','Calendar'],['life','Lifestyle'],['biz','Business'],['fin','Finances'],['pas','Passions']];
 function theme(){const r=document.documentElement,d=r.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');r.dataset.theme=d=='dark'?'light':'dark';S.th=r.dataset.theme;save()}
 if(!S.thv){S.th='dark';S.thv=1;save()}if(S.th)document.documentElement.dataset.theme=S.th;
-function go(t){if(tab==t&&t=='biz')cf.open=null;tab=t;render()}
+// Leaving a page resets it: Calendar snaps back to today, opened event/lead closes
+function resetPg(p){if(p=='cal'){calDay=today();calOpen=null}if(p=='biz')cf.open=null}
+function go(t){if(tab==t&&t=='biz')cf.open=null;if(tab!=t)resetPg(tab);tab=t;render()}
+// Back in the app after 10+ min away (or a new day): reset to today
+let hidAt=0,hidDay=today();
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hidAt=Date.now();hidDay=today();return}
+ if(hidAt&&(Date.now()-hidAt>6e5||today()!=hidDay)){resetPg('cal');resetPg('biz');render()}});
 if(S.sub)Object.assign(sub,S.sub);
 function occ(e,d){if(e.rep=='none')return e.date==d;if(d<e.date)return false;const w=pd(d).getDay();return e.rep=='daily'||(e.rep=='weekdays'&&w>0&&w<6)||(e.rep=='weekly'&&w==pd(e.date).getDay())}
 const evs=d=>S.events.filter(e=>occ(e,d)).sort((a,b)=>a.start.localeCompare(b.start));
