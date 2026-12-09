@@ -117,10 +117,21 @@ function home(){const t=today(),s=stats(),w=S.water[t]||0,pr=S.prios;
 function addW(o){const t=today();S.water[t]=(S.water[t]||0)+o;save();render()}
 function walk(d){const t=today();S.walks[t]=Math.max(0,(S.walks[t]||0)+d);save();render()}
 // CALENDAR
-function cal(){const d=calDay,list=evs(d);
- return`<div class="r sp" style="margin-top:10px"><button onclick="calDay=addD(calDay,-1);render()">‹</button><b>${pd(d).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})}</b><button onclick="calDay=addD(calDay,1);render()">›</button></div>
- <div class="c">${list.map(e=>ev1(e)+`<div class="r"><button class="s" onclick="window.open(gcal('${e.id}','${d}'))">+ Google Calendar</button><button class="s" onclick="mv('${e.id}')">Move to…</button><button class="s" onclick="del('${e.id}')">Delete</button></div>`).join('')||'<div class="mu">No events this day.</div>'}</div>
- <div class="c"><h3>This week</h3><div class="x">${wk().map(x=>`<div class="r"><button class="s" onclick="calDay='${x}';render()" style="width:64px">${pd(x).toLocaleDateString(undefined,{weekday:'short',day:'numeric'})}</button>${evs(x).map(e=>`<span class="dot" style="background:${CATS[e.cat][1]}" title="${esc(e.title)}"></span>`).join('')}</div>`).join('')}</div></div>
+let calOpen=null;
+function tl(d,list){const hm=t=>{const[h,m]=t.split(':').map(Number);return h+m/60};
+ let h0=6,h1=21;list.forEach(e=>{h0=Math.min(h0,Math.floor(hm(e.start)));h1=Math.max(h1,Math.ceil(hm(e.end)))});
+ const PX=46,lanes=[],pos=list.map(e=>{let l=lanes.findIndex(x=>x<=e.start);if(l<0){l=lanes.length;lanes.push('')}lanes[l]=e.end;return l}),L=Math.max(1,lanes.length);
+ const hrs=Array.from({length:h1-h0+1},(_,i)=>h0+i).map(h=>`<div class="tlh" style="top:${(h-h0)*PX}px"><span>${h%12||12}${h<12?'a':'p'}</span></div>`).join('');
+ const now=new Date(),nh=now.getHours()+now.getMinutes()/60,nowL=d==today()&&nh>=h0&&nh<=h1?`<div class="tln" style="top:${(nh-h0)*PX}px"></div>`:'';
+ const bl=list.map((e,i)=>{const c=CATS[e.cat][1],top=(hm(e.start)-h0)*PX,ht=Math.max(26,(hm(e.end)-hm(e.start))*PX-3);
+  return`<div class="tle${calOpen==e.id?' sel':''}" onclick="calOpen=calOpen=='${e.id}'?null:'${e.id}';render()" style="--c:${c};top:${top}px;height:${ht}px;left:calc(44px + (100% - 48px)*${pos[i]}/${L});width:calc((100% - 48px)/${L} - 4px);--i:${i}"><b>${esc(e.title)}</b><span>${e.start}–${e.end}</span></div>`}).join('');
+ return`<div id="tl" data-noswipe style="height:${(h1-h0)*PX+8}px">${hrs}${nowL}${bl}${list.length?'':'<div class="tl0">Nothing planned.<br><span class="mu">Tap + to add something, or swipe for another day.</span></div>'}</div>`}
+function cal(){const d=calDay,list=evs(d),t=today(),st=wk0(d<wk0(t)?d:wk0(t)),days=Array.from({length:21},(_,i)=>addD(st,i)),o=list.find(e=>e.id==calOpen);
+ return`<div class="r sp" style="margin-top:12px"><h2 style="margin:0">${pd(d).toLocaleDateString(undefined,{month:'long',year:'numeric'})}</h2>${d!=t?`<button class="s p" onclick="calDay=today();render()">Today</button>`:''}</div>
+ <div class="x strip">${days.map(x=>{const dd=pd(x),e=evs(x);return`<button class="day${x==d?' on':''}${x==t?' td':''}" onclick="calDay='${x}';calOpen=null;render()"><small>${dd.toLocaleDateString(undefined,{weekday:'short'})}</small><b>${dd.getDate()}</b><i>${e.slice(0,4).map(v=>`<s style="background:${CATS[v.cat][1]}"></s>`).join('')}</i></button>`}).join('')}</div>
+ <div class="c tlc"><div class="r sp"><b>${pd(d).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})}</b><span class="mu">${list.length?list.length+' event'+(list.length>1?'s':''):'Free day'}</span></div>${tl(d,list)}
+ ${o?`<div class="tla"><b>${esc(o.title)}</b> <span class="mu">${CATS[o.cat][0]}${o.rep!='none'?' · repeats '+o.rep:''}</span><div class="r" style="margin-top:6px"><button class="s" onclick="window.open(gcal('${o.id}','${d}'))">+ Google Calendar</button><button class="s" onclick="mv('${o.id}')">Move to…</button><button class="s" onclick="calOpen=null;del('${o.id}')">Delete</button></div></div>`:''}</div>
+ <button class="fab" onclick="$('ed').value=calDay;$('ef').scrollIntoView({behavior:'smooth'});setTimeout(()=>$('et').focus(),400)">+</button>
  <div class="c" id="ef"><h3>Add event</h3><input id="et" placeholder="Title"><div class="r"><select id="ec">${Object.entries(CATS).map(([k,c])=>`<option value="${k}">${c[0]}</option>`).join('')}</select><select id="er"><option value="none">One time</option><option value="daily">Daily</option><option value="weekdays">Weekdays</option><option value="weekly">Weekly</option></select></div>
  <div class="r"><input type="date" id="ed" value="${d}"><input type="time" id="es" value="15:30"><input type="time" id="ee" value="16:30"></div>
  <div id="cw" class="wn"></div><button class="p" style="width:100%;margin-top:8px" onclick="addE()">Save event</button></div>
@@ -519,4 +530,146 @@ function prog(){const g=G(),t=today(),w=wk(),wo=S.workouts.filter(x=>w.includes(
  <h2>Progression history</h2><div class="c">${hs.map(h=>`<div class="r sp"><span>${esc(h[0].replace(/^m/,'Milestone '))}</span><span class="mu">${h[1]}</span></div>`).join('')||'<div class="mu">Unlocks will appear here.</div>'}<label style="margin-top:8px"><input type="checkbox" style="width:auto;min-height:0" ${S.fx?'checked':''} onchange="S.fx=this.checked;save()"> Celebration pop-ups</label></div>`}
 render();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-</script></body></html>
+</script><style>
+#m{touch-action:pan-y}
+#nvi{position:fixed;left:0;height:3px;border-radius:0 0 4px 4px;background:linear-gradient(90deg,#2f7bff,#6fd0ff);box-shadow:0 0 12px rgba(110,205,255,.95),0 0 24px rgba(60,150,255,.6);z-index:20;pointer-events:none;transition:transform .42s cubic-bezier(.3,1.45,.5,1),width .3s,opacity .2s}
+nav button.on,nav button:nth-child(n).on{box-shadow:none!important;text-shadow:0 0 10px rgba(110,205,255,.8)}
+#peek{position:fixed;top:45%;z-index:30;pointer-events:none;padding:10px 16px;border-radius:999px;font:700 17px 'Barlow Condensed',sans-serif;letter-spacing:.04em;color:#04121f;background:linear-gradient(135deg,#2f7bff,#6fd0ff);box-shadow:0 0 18px rgba(80,170,255,.7);opacity:0;transition:transform .15s}
+#peek.go{transform:scale(1.15)!important;box-shadow:0 0 28px rgba(140,215,255,1)}
+@media(prefers-reduced-motion:no-preference){
+#m.in-r{animation:pgR .38s cubic-bezier(.2,.9,.25,1.12)}
+#m.in-l{animation:pgL .38s cubic-bezier(.2,.9,.25,1.12)}
+#m.stag>*{animation:rise .45s cubic-bezier(.2,.9,.3,1.15) both;animation-delay:calc(var(--i,0)*45ms)}
+nav button.pop{animation:pop .4s cubic-bezier(.3,1.6,.5,1)}
+}
+@keyframes pgR{from{transform:translateX(38%);opacity:0}}
+@keyframes pgL{from{transform:translateX(-38%);opacity:0}}
+@keyframes rise{from{transform:translateY(18px) scale(.97);opacity:0}}
+@keyframes pop{40%{transform:translateY(-4px) scale(1.18)}}
+</style>
+<script>
+/* Swipe between tabs + animated page changes */
+(()=>{
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const m=$('m'),ids=TABS.map(t=>t[0]),name=Object.fromEntries(TABS);
+const bz=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
+const ind=document.createElement('div');ind.id='nvi';document.body.appendChild(ind);
+const peek=document.createElement('div');peek.id='peek';document.body.appendChild(peek);
+const idx=t=>Math.max(0,ids.indexOf(t));
+let prevTab=tab,dir=0,tmr;
+function placeInd(){const b=$('nv').querySelector('button.on');if(!b){ind.style.opacity=0;return}
+ const r=b.getBoundingClientRect();ind.style.opacity=1;ind.style.top=r.top+'px';ind.style.width=r.width+'px';ind.style.transform=`translateX(${r.left}px)`}
+const base=render;
+render=function(){
+ const changed=tab!=prevTab,d=dir||(idx(tab)>=idx(prevTab)?1:-1);
+ base();
+ if(changed){
+  m.style.transition='';m.style.transform='';m.style.opacity='';
+  if(!RM){clearTimeout(tmr);m.classList.remove('in-l','in-r','stag');void m.offsetWidth;
+   [...m.children].forEach((c,i)=>c.style.setProperty('--i',Math.min(i,8)));
+   m.classList.add(d>0?'in-r':'in-l','stag');tmr=setTimeout(()=>m.classList.remove('in-l','in-r','stag'),900);
+   const b=$('nv').querySelector('button.on');b&&b.classList.add('pop')}
+  bz(8)}
+ prevTab=tab;dir=0;placeInd()};
+addEventListener('resize',placeInd);
+placeInd();
+
+function hScroll(el){for(;el&&el!=m;el=el.parentElement){if(el.scrollWidth>el.clientWidth+2){const o=getComputedStyle(el).overflowX;if(o=='auto'||o=='scroll')return true}}return false}
+let x0=null,y0,t0,lock,dx=0,target=null,armed=false;
+const W=()=>innerWidth;
+function showPeek(p){if(!target){peek.style.opacity=0;return}
+ const right=dx<0;peek.textContent=right?name[target]+' ›':'‹ '+name[target];
+ peek.style.left=right?'':'12px';peek.style.right=right?'12px':'';
+ peek.style.opacity=Math.min(1,p*1.6);peek.style.transform=`translateX(${(right?1:-1)*(1-Math.min(1,p))*40}px) scale(${.8+.2*Math.min(1,p)})`;
+ const now=p>=1;if(now!=armed){armed=now;peek.classList.toggle('go',now);if(now)bz(6)}}
+m.addEventListener('touchstart',e=>{x0=null;if(e.touches.length>1)return;const el=e.target;
+ if(el.closest('input,textarea,select,.tabs,.x,[data-noswipe]')||hScroll(el))return;
+ x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now();lock=null;dx=0;armed=false;m.style.transition=''},{passive:true});
+m.addEventListener('touchmove',e=>{if(x0==null)return;const t=e.touches[0],ddx=t.clientX-x0,ddy=t.clientY-y0;
+ if(lock==null){if(Math.abs(ddx)<12&&Math.abs(ddy)<12)return;lock=Math.abs(ddx)>Math.abs(ddy)*1.4?'x':'y'}
+ if(lock!='x')return;
+ const i=ids.indexOf(tab),ni=i<0?0:i+(ddx<0?1:-1);target=i<0?'home':(ids[ni]||null);
+ dx=target?ddx:ddx*.25;
+ const p=Math.abs(dx)/(W()*.28);
+ m.style.transform=`translateX(${dx}px) rotate(${dx/W()*2}deg) scale(${1-Math.min(.06,Math.abs(dx)/W()*.12)})`;
+ m.style.opacity=1-Math.min(.35,Math.abs(dx)/W()*.5);
+ showPeek(p)},{passive:true});
+function end(){if(x0==null)return;x0=null;if(lock!='x')return;
+ const v=Math.abs(dx)/Math.max(1,Date.now()-t0),go2=target&&(Math.abs(dx)>W()*.28||(v>.5&&Math.abs(dx)>40));
+ peek.style.opacity=0;peek.classList.remove('go');
+ if(go2){const s=dx<0?-1:1;m.style.transition='transform .16s ease-in,opacity .16s';m.style.transform=`translateX(${s*W()}px) rotate(${s*3}deg)`;m.style.opacity=0;
+  const t=target;setTimeout(()=>{dir=-s;go(t)},150)}
+ else{m.style.transition='transform .45s cubic-bezier(.3,1.5,.5,1),opacity .3s';m.style.transform='';m.style.opacity=''}
+ target=null}
+m.addEventListener('touchend',end);m.addEventListener('touchcancel',end);
+})();
+</script>
+<style>
+/* Calendar */
+.strip{display:flex;gap:8px;padding:10px 2px 6px;scroll-snap-type:x mandatory;scrollbar-width:none}.strip::-webkit-scrollbar{display:none}
+.day{flex:0 0 54px;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 7px;border-radius:16px;min-height:0;background:var(--sf);border:1px solid var(--ln);transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
+.day small{font-size:11px;color:var(--mu);text-transform:uppercase;letter-spacing:.05em}.day b{font:700 22px 'Barlow Condensed',sans-serif}
+.day i{display:flex;gap:3px;height:6px}.day s{width:6px;height:6px;border-radius:50%;display:block}
+.day.td{border-color:#6fd0ff}.day.on{background:linear-gradient(160deg,#2f7bff,#6fd0ff);color:#04121f;border-color:transparent;transform:translateY(-3px) scale(1.06);box-shadow:0 6px 18px rgba(60,150,255,.55)}.day.on small{color:#04121f}
+.tlc{overflow:hidden}
+#tl{position:relative;margin-top:8px;touch-action:pan-y}
+.tlh{position:absolute;left:0;right:0;border-top:1px dashed var(--ln);height:0}.tlh span{position:absolute;top:-8px;left:0;font-size:11px;color:var(--mu);background:var(--sf);padding-right:4px}
+.tln{position:absolute;left:38px;right:0;height:2px;background:#ff5a5a;box-shadow:0 0 8px #ff5a5a;z-index:3}.tln::before{content:'';position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:#ff5a5a}
+.tle{position:absolute;border-radius:10px;padding:5px 8px;overflow:hidden;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 55%,#000));box-shadow:0 3px 12px color-mix(in srgb,var(--c) 45%,transparent);border-left:4px solid color-mix(in srgb,var(--c) 60%,#fff);transition:transform .2s;z-index:2}
+.tle b{display:block;font-size:14px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tle span{font-size:12px;opacity:.85}
+.tle.sel{transform:scale(1.03);box-shadow:0 0 0 2px #fff,0 0 22px var(--c);z-index:4}
+.tl0{position:absolute;top:35%;left:44px;right:0;text-align:center;font-weight:600}
+.tla{margin-top:10px;padding:10px;border-radius:10px;background:var(--bg);animation:rise .3s both}
+.fab{position:fixed;right:18px;bottom:calc(76px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:50%;font-size:30px;line-height:1;padding:0;border:0;color:#04121f;background:linear-gradient(135deg,#2f7bff,#6fd0ff);box-shadow:0 6px 22px rgba(60,150,255,.7);z-index:15}
+/* Tactile feedback everywhere */
+button{position:relative;overflow:hidden;transition:transform .12s,filter .12s;-webkit-tap-highlight-color:transparent}
+button:active{transform:scale(.94);filter:brightness(1.15)}
+main>.c{transition:transform .15s}main>.c:active{transform:scale(.99)}
+.rip{position:absolute;border-radius:50%;background:rgba(150,220,255,.55);transform:scale(0);animation:rip .55s ease-out forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(2.6);opacity:0}}
+.flt{position:fixed;z-index:50;pointer-events:none;font:700 20px 'Barlow Condensed',sans-serif;color:#6fd0ff;text-shadow:0 0 10px rgba(80,170,255,.9);animation:flt .9s ease-out forwards}
+@keyframes flt{to{transform:translateY(-70px) scale(1.3);opacity:0}}
+.cf{position:fixed;top:-12px;z-index:60;width:9px;height:14px;border-radius:2px;pointer-events:none;animation:cf linear forwards}
+@keyframes cf{to{transform:translate(var(--dx),105vh) rotate(var(--r));opacity:.9}}
+@media(prefers-reduced-motion:no-preference){#m.stag .bar i{animation:barg .9s cubic-bezier(.2,.9,.3,1) both .15s}}
+@keyframes barg{from{width:0}}
+@media(prefers-reduced-motion:reduce){.rip,.flt,.cf{display:none}}
+</style>
+<script>
+(()=>{
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const bz=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
+// Ripple + tiny buzz on every button tap
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||RM)return;
+ const r=b.getBoundingClientRect(),s=Math.max(r.width,r.height),d=document.createElement('span');d.className='rip';
+ d.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;b.appendChild(d);setTimeout(()=>d.remove(),600);bz(4)},{passive:true});
+let lx=innerWidth/2,ly=innerHeight/2;document.addEventListener('pointerdown',e=>{lx=e.clientX;ly=e.clientY},{passive:true,capture:true});
+function float(txt){if(RM)return;const f=document.createElement('div');f.className='flt';f.textContent=txt;f.style.left=(lx-20)+'px';f.style.top=(ly-30)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),950)}
+window.confetti=function(){if(RM||!S.fx)return;const cs=['#2f7bff','#6fd0ff','#ffd36b','#4fa072','#ffffff'];bz([20,40,20]);
+ for(let i=0;i<70;i++){const c=document.createElement('div');c.className='cf';c.style.left=Math.random()*100+'vw';c.style.background=cs[i%cs.length];
+  c.style.setProperty('--dx',(Math.random()*160-80)+'px');c.style.setProperty('--r',(Math.random()*900-450)+'deg');c.style.animationDuration=(1.6+Math.random()*1.4)+'s';c.style.animationDelay=Math.random()*.3+'s';
+  document.body.appendChild(c);setTimeout(()=>c.remove(),3500)}};
+// Water and walk: floating amounts, confetti when you hit the goal
+const aW=addW;addW=function(o){const t=today(),b=S.water[t]||0;float('+'+o+' oz');aW(o);if(b<S.target&&(S.water[t]||0)>=S.target)confetti()};
+const aK=walk;walk=function(d){const t=today(),b=S.walks[t]||0;aK(d);const a=S.walks[t]||0;if(d>0){float('🐾 +1');if(b<2&&a>=2)confetti()}};
+// Numbers count up when they change
+const seen={};
+function countUp(){document.querySelectorAll('#m .big').forEach((el,i)=>{const n=el.firstChild;if(!n||n.nodeType!=3)return;
+ const m=n.textContent.match(/^(\D*)(\d+)(.*)$/);if(!m)return;const k=tab+i,to=+m[2],from=seen[k];seen[k]=to;
+ if(RM||from==null||from==to)return;const t0=performance.now();
+ const f=t=>{const p=Math.min(1,(t-t0)/500),e=1-Math.pow(1-p,3);n.textContent=m[1]+Math.round(from+(to-from)*e)+m[3];if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f);
+ if(to>from){el.animate([{transform:'scale(1)'},{transform:'scale(1.25)'},{transform:'scale(1)'}],{duration:450,easing:'cubic-bezier(.3,1.6,.5,1)'})}})}
+// Calendar: keep the selected day centered, swipe the timeline to change days
+let lastDay='';
+const base=render;render=function(){base();countUp();
+ if(tab=='cal'){const on=document.querySelector('.strip .on');if(on){const st=on.parentElement;st.scrollTo({left:on.offsetLeft-st.clientWidth/2+on.clientWidth/2,behavior:lastDay?'smooth':'auto'})}
+  const tlc=document.querySelector('.tlc');if(tlc&&lastDay&&lastDay!=calDay&&!RM)tlc.animate([{transform:`translateX(${calDay>lastDay?60:-60}px)`,opacity:0},{transform:'none',opacity:1}],{duration:320,easing:'cubic-bezier(.2,.9,.3,1.1)'});
+  lastDay=calDay}};
+let sx=null,sy;
+document.addEventListener('touchstart',e=>{sx=null;if(!e.target.closest('#tl'))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+document.addEventListener('touchend',e=>{if(sx==null)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;sx=null;
+ if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){calDay=addD(calDay,dx<0?1:-1);calOpen=null;bz(6);render()}},{passive:true});
+render();
+})();
+</script>
+</body></html>
