@@ -1122,4 +1122,86 @@ document.addEventListener('click',e=>{const b=e.target.closest('nav button.on');
 render();
 })();
 </script>
+<style>
+/* Sparklines */
+.spk{display:block;width:100%;height:64px;margin-top:10px}
+.spk .ln{fill:none;stroke:#6fd0ff;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px #6fd0ff)}
+.spk .ar{fill:url(#spg)}.spk circle{fill:#fff}
+/* Weekly recap stories */
+.rc{position:fixed;inset:0;z-index:90;color:#fff;display:flex;flex-direction:column;background:radial-gradient(120% 80% at 80% 0%,#2f7bff,transparent 60%),radial-gradient(100% 70% at 0% 100%,#7a5cff,transparent 60%),#06101f;animation:fade .25s both;user-select:none}
+.rc .bars{display:flex;gap:4px;padding:calc(10px + env(safe-area-inset-top,0px)) 10px 0}.rc .bars i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}.rc .bars i b{display:block;height:100%;width:0;background:#fff}
+.rc .bars i.dn b{width:100%}.rc .bars i.on b{animation:fillb var(--d,4.5s) linear forwards}
+@keyframes fillb{to{width:100%}}
+.rc .top{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;font:700 14px Barlow}.rc .top button{background:none;border:0;color:#fff;font-size:24px;min-height:0;padding:0 6px}
+.rc .sl{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px 28px 60px}
+.rc .em{font-size:84px;animation:slam .6s cubic-bezier(.2,1.6,.4,1) both}
+.rc .big2{font:700 88px/1 'Barlow Condensed',sans-serif;text-shadow:0 0 30px rgba(111,208,255,.9);margin:10px 0 4px;animation:rise .5s .15s both}
+.rc .lb{font:700 24px 'Barlow Condensed';letter-spacing:.06em;text-transform:uppercase;color:#cfe9ff;animation:rise .5s .25s both}
+.rc .sub2{margin-top:14px;font-size:16px;color:#d9ecff;max-width:300px;animation:rise .5s .35s both}
+.rc .dots{display:flex;gap:8px;justify-content:center;margin-top:18px;animation:rise .5s .45s both}.rc .dots span{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.12);font-size:16px}.rc .dots span.y{background:linear-gradient(160deg,#ff9a3d,#ff4d4d);box-shadow:0 0 12px rgba(255,120,40,.7)}
+.rc .nav2{position:absolute;inset:80px 0 0 0;display:flex}.rc .nav2 div{flex:1}.rc .nav2 div:last-child{flex:2}
+.rcb{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:6px 12px;min-height:0;border-radius:999px;border:0;font:700 13px Barlow;color:#04121f;background:linear-gradient(135deg,#ffd36b,#ff7a3d)}
+</style>
+<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="spg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fd0ff" stop-opacity=".45"/><stop offset="1" stop-color="#6fd0ff" stop-opacity="0"/></linearGradient></defs></svg>
+<script>
+(()=>{
+const bz=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
+const t0=()=>today(),M=x=>'$'+Math.round(x).toLocaleString();
+
+/* 1. Keep data safe: ask Chrome never to clear app storage */
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persisted().then(p=>{if(!p)navigator.storage.persist()})}catch(e){}
+
+/* 2. Sparklines for weight and credit */
+function spark(vals,invert){if(vals.length<2)return'';const W=300,H=64,mn=Math.min(...vals),mx=Math.max(...vals),r=mx-mn||1,
+ pts=vals.map((v,i)=>[i/(vals.length-1)*(W-8)+4,8+(invert?(v-mn)/r:(mx-v)/r)*(H-16)]),d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' '),l=pts[pts.length-1];
+ return`<svg class="spk" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path class="ar" d="${d} L${l[0]} ${H} L${pts[0][0]} ${H} Z"/><path class="ln" d="${d}"/><circle cx="${l[0]}" cy="${l[1]}" r="4"/></svg>`}
+const wb=L.body;L.body=function(){let h=wb.apply(this,arguments);const ws=[...S.weights].sort((a,b)=>a.date.localeCompare(b.date)).slice(-20).map(x=>+x.lbs);
+ if(ws.length>1)h=h.replace('</div><div class="c">',`${spark(ws,true)}<div class="mu" style="margin-top:2px">Last ${ws.length} weigh-ins · line climbs as the weight comes off</div></div><div class="c">`);return h};
+const wc=FV.credit;FV.credit=function(){let h=wc.apply(this,arguments);const cs=[...FN().credit].sort((a,b)=>a.date.localeCompare(b.date)).slice(-20).map(x=>+x.s);
+ if(cs.length>1)h=h.replace('<div style="text-align:center;margin-top:4px">',spark(cs,false)+'<div style="text-align:center;margin-top:4px">');return h};
+
+/* 3. Weekly recap, Instagram-stories style */
+function weekData(){const t=t0(),d7=Array.from({length:7},(_,i)=>addD(t,i-6)),inW=x=>x&&d7.includes(String(x).slice(0,10));
+ const ws=[...S.weights].sort((a,b)=>a.date.localeCompare(b.date)),before=ws.filter(x=>x.date<d7[0]).pop(),inw=ws.filter(x=>inW(x.date)),wd=inw.length&&(before||inw.length>1)?inw[inw.length-1].lbs-(before?before.lbs:inw[0].lbs):null;
+ const f=FN();return{d7,wo:S.workouts.filter(x=>inW(x.date)),wod:d7.map(d=>S.workouts.some(x=>x.date==d)),
+  hyd:d7.map(d=>(S.water[d]||0)>=S.target),walks:d7.reduce((a,d)=>a+(S.walks[d]||0),0),lunaDays:d7.map(d=>(S.walks[d]||0)>=2),wd,
+  leads:S.leads.filter(l=>inW(l.created)).length,saved:f.goals.reduce((a,g)=>a+(g.dep||[]).filter(x=>inW(x.d)).reduce((s,x)=>s+(+x.a||0),0),0),
+  kept:f.pause.filter(p=>p.res=='Skipped'&&inW(p.rd)).reduce((s,p)=>s+(+p.a||0),0),troph:Object.values(S.ach).filter(inW).length,
+  perfect:d7.filter(d=>S.pd&&S.pd[d]).length,early:S.sleep.filter(x=>inW(x.date)&&x.w<='05:15').length}}
+const DN=['M','T','W','T','F','S','S'];
+function dayDots(arr,d7,ic){return`<div class="dots">${arr.map((y,i)=>`<span class="${y?'y':''}">${y?ic:['S','M','T','W','T','F','S'][pd(d7[i]).getDay()]}</span>`).join('')}</div>`}
+window.openRecap=function(){const w=weekData(),sl=[];
+ sl.push(['🎬',null,'Your week, DJ',`${pd(w.d7[0]).toLocaleDateString(undefined,{month:'short',day:'numeric'})} – ${pd(w.d7[6]).toLocaleDateString(undefined,{month:'short',day:'numeric'})}. Tap to see how it went.`]);
+ sl.push(['🏋️',w.wo.length,'workouts',w.wo.length>=wkTarget()?'Target hit. Built different.':w.wo.length?'Every rep counts. Next week, one more.':'Fresh week ahead. One session starts the streak.',dayDots(w.wod,w.d7,'🔥')]);
+ sl.push(['💧',w.hyd.filter(Boolean).length+'/7','days hydrated',w.hyd.filter(Boolean).length>=5?'Well watered.':'Keep the bottle in the truck.',dayDots(w.hyd,w.d7,'💧')]);
+ sl.push(['🐾',w.walks,'Luna walks',w.lunaDays.filter(Boolean).length+' days with two or more walks. Luna approves.',dayDots(w.lunaDays,w.d7,'🐾')]);
+ if(w.wd!=null)sl.push(['⚖️',(w.wd<=0?'−':'+')+Math.abs(w.wd).toFixed(1),'lbs this week',w.wd<0?'Moving toward 190.':'Weight bounces. The trend is what counts.']);
+ if(w.early)sl.push(['🌅',w.early,'early wake-ups','Up by 5:15 while everyone else slept.']);
+ if(S.leads.length)sl.push(['📇',w.leads,'new leads','Tropical Terrain keeps growing.']);
+ if(w.saved||w.kept)sl.push(['💰',M(w.saved+w.kept),'kept and saved',`${w.saved?M(w.saved)+' into goals':''}${w.saved&&w.kept?' · ':''}${w.kept?M(w.kept)+' by skipping buys':''}`]);
+ if(w.troph||w.perfect)sl.push(['🏆',w.troph,'trophies unlocked',w.perfect?w.perfect+' perfect day'+(w.perfect>1?'s':'')+' this week.':'Keep stacking.']);
+ sl.push(['⭐',null,'Player 1 keeps going','New week, new quests. See you on the leaderboard.']);
+ S.recapSeen=wk()[0];save();
+ const o=document.createElement('div');o.className='rc';let i=0,tm;
+ const show=()=>{clearTimeout(tm);const s=sl[i];o.innerHTML=`<div class="bars">${sl.map((_,k)=>`<i class="${k<i?'dn':k==i?'on':''}"><b></b></i>`).join('')}</div><div class="top"><span>Weekly recap</span><button aria-label="Close">✕</button></div>
+  <div class="sl"><div class="em">${s[0]}</div>${s[1]!=null?`<div class="big2">${s[1]}</div>`:''}<div class="lb">${s[2]}</div><div class="sub2">${s[3]}</div>${s[4]||''}</div><div class="nav2"><div data-k="-1"></div><div data-k="1"></div></div>`;
+  o.querySelector('.top button').onclick=e=>{e.stopPropagation();close()};o.querySelectorAll('.nav2 div').forEach(d=>d.onclick=()=>step(+d.dataset.k));
+  tm=setTimeout(()=>step(1),4500);if(i==sl.length-1&&window.confetti)confetti()};
+ const step=k=>{bz(5);i+=k;if(i<0)i=0;if(i>=sl.length)return close();show()};
+ const close=()=>{clearTimeout(tm);o.remove();render()};document.body.appendChild(o);show()};
+
+/* Recap + backup circles in the stories row, recap button in greeting */
+function addCircles(){const st=document.querySelector('#m .st');if(!st||st.dataset.x)return;st.dataset.x=1;const wd=new Date().getDay(),fresh=S.recapSeen!=wk()[0]&&(wd==0||wd==1),lb=S.lastBackup,stale=!lb||lb<addD(t0(),-7);
+ const rc=`<button class="sb ${fresh?'hot':''}" onclick="openRecap()"><div class="ring"><span>🎬</span></div>Recap</button>`,bk=stale?`<button class="sb hot" onclick="fsub='backup';go('fin')"><div class="ring"><span>☁️</span><b class="ct">!</b></div>Backup</button>`:'';
+ st.insertAdjacentHTML('afterbegin',(fresh?rc:'')+bk);if(!fresh)st.insertAdjacentHTML('beforeend',rc)}
+/* 4. Long-press app icon shortcuts land here */
+const A=new URLSearchParams(location.search).get('a');
+if(A){history.replaceState(null,'',location.pathname);setTimeout(()=>{({water:()=>addW(S.bottle),walk:()=>walk(1),lead:()=>{sub.business='leads';cf.open=null;go('biz');focusLater('ln')},log:()=>openCreate(),recap:()=>openRecap()}[A]||(()=>{}))()},400)}
+
+/* 5. Count on the app icon, like unread messages */
+const base=render;render=function(){base();addCircles();try{if(navigator.setAppBadge){const t=t0(),n=[(S.water[t]||0)<S.target,(S.walks[t]||0)<2,!(S.workouts.some(x=>x.date==t)||S.rest[t])].filter(Boolean).length+
+ S.leads.filter(l=>l.fu&&l.fu<=t&&l.st!='Won'&&l.st!='Lost'&&!l.pause&&!l.stop).length;n?navigator.setAppBadge(n):navigator.clearAppBadge()}}catch(e){}};
+render();
+})();
+</script>
 </body></html>
