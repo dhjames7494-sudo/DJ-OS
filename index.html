@@ -1487,4 +1487,17 @@ const lf=life;life=function(){return lf().replace(/<button class="[^"]*" onclick
 render();
 })();
 </script>
+<script>
+/* Claude log links: ?log=walks,2026-12-08,3|food,2026-12-08,Salad,450,20|water,DATE,OZ|weight,DATE,LBS|workout,DATE,NOTE */
+(()=>{const q=new URLSearchParams(location.search).get('log');if(!q)return;history.replaceState(null,'',location.pathname);
+ S.lnk=S.lnk||[];const key=q.length+':'+[...q].reduce((h,c)=>(h*31+c.charCodeAt(0))|0,0);if(S.lnk.includes(key)){setTimeout(()=>window.snack&&snack('Already added that one ✓'),600);return}
+ const done=[],D=d=>/^\d{4}-\d{2}-\d{2}$/.test(d)?d:today(),nice=d=>pd(d).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+ q.split('|').forEach(it=>{const a=it.split(',').map(x=>decodeURIComponent(x.trim())),t=a[0],d=D(a[1]);
+  if(t=='walks'){S.walks[d]=Math.max(S.walks[d]||0,+a[2]||1);done.push(`${a[2]} Luna walks (${nice(d)})`)}
+  else if(t=='food'){(S.cal=S.cal||{})[d]=(S.cal[d]||[]);S.cal[d].push({n:a[2]||'Food',c:+a[3]||0,p:+a[4]||0,t:Date.now()});done.push(`${a[2]} ${a[3]} cal (${nice(d)})`)}
+  else if(t=='water'){S.water[d]=(S.water[d]||0)+(+a[2]||0);done.push(`${a[2]} oz water (${nice(d)})`)}
+  else if(t=='weight'){S.weights.push({date:d,lbs:+a[2]});done.push(`${a[2]} lbs (${nice(d)})`)}
+  else if(t=='workout'){S.workouts.push({date:d,note:a[2]||'Workout'});done.push(`workout (${nice(d)})`)}});
+ if(done.length){S.lnk.push(key);save();setTimeout(()=>{render();window.snack&&snack('Added from Claude: '+done.join(', '))},700)}})();
+</script>
 </body></html>
