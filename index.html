@@ -1640,7 +1640,7 @@ header .r{flex:0 0 auto}
 <script>
 (()=>{
 // Avatar = your page (Passions), like Spotify / Instagram profile
-const hr=document.querySelector('header .r');if(hr){const a=document.createElement('button');a.className='av';a.setAttribute('aria-label','Passions');a.innerHTML='<span>DJ</span>';a.onclick=()=>go('pas');hr.appendChild(a)}
+const hr=document.querySelector('header .r');if(hr){const a=document.createElement('button');a.className='av';a.setAttribute('aria-label','Passions');a.innerHTML='<span>DJ</span>';a.onclick=()=>openMenu();hr.appendChild(a)}
 // Header shrinks as you scroll
 addEventListener('scroll',()=>document.body.classList.toggle('scr',scrollY>24),{passive:true});
 // Cards rise in as you scroll to them
@@ -1651,4 +1651,43 @@ const b=render;render=function(){b();requestAnimationFrame(reveal)};
 render();
 })();
 </script>
+<script>
+/* DJ circle: drop-down menu to every page and section */
+(()=>{
+const M=[
+ ['home','Home','#3aa0d8',[],"go('home')"],
+ ['cal','Calendar','#14b8a6',[],"go('cal')"],
+ ['life','Lifestyle','#e11d48',[['water','Water'],['cals','Calories'],['body','Weight'],['train','Workouts'],['food','Meals'],['sleep','Sleep']],"sub.lifestyle='%s'"],
+ ['biz','Business','#ff7a1a',[['leads','Leads'],['ig','Instagram'],['proj','Projects'],['week','Weekly review'],['net','Networking'],['price','Pricing'],['calc','Calculators'],['jobs','Jobs'],['mkt','Marketing']],"sub.business='%s';cf.open=null"],
+ ['fin','Money','#22c55e',[['month','Budget'],['save','Savings'],['credit','Credit & debt'],['subs','Subscriptions'],['pause','Purchase pause'],['backup','Backup']],"fsub='%s'"],
+ ['pas','Passions','#ff3d7f',[['music','Music'],['drone','Drone & YouTube'],['comm','Community'],['ms','Milestones'],['ideas','Idea parking lot']],"psub='%s'"],
+ ['prog','Trophies & level','#f5b301',[],"go('prog')"]];
+window.mnGo=(i,k)=>{const m=M[i];document.querySelectorAll('.mnb').forEach(x=>x.remove());
+ if(k!=null){new Function(m[4].replace('%s',k))();go(m[0])}else new Function(m[4].includes('%s')?"go('"+m[0]+"')":m[4])();scrollTo(0,0)};
+window.openMenu=function(){if(document.querySelector('.mnb'))return document.querySelector('.mnb').click();
+ try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}
+ const o=document.createElement('div');o.className='ov mnb';o.onclick=e=>{if(e.target==o){o.classList.add('out');setTimeout(()=>o.remove(),180)}};
+ const cur=tab;
+ o.innerHTML=`<div class="mnu"><div class="mnh"><b>Go to</b><button class="s" onclick="this.closest('.mnb').click()">✕</button></div>
+ ${M.map((m,i)=>`<div class="mnr${cur==m[0]?' on':''}" style="--c:${m[2]};animation-delay:${i*35}ms"><button class="mnp" onclick="mnGo(${i})"><i></i>${m[1]}<span>›</span></button>
+ ${m[3].length?`<div class="mns">${m[3].map(x=>`<button onclick="mnGo(${i},'${x[0]}')">${x[1]}</button>`).join('')}</div>`:''}</div>`).join('')}
+ <div class="mnf"><button onclick="this.closest('.mnb').remove();openSearch()">🔍 Search</button><button onclick="this.closest('.mnb').remove();theme();render()">◐ Light / dark</button></div></div>`;
+ document.body.append(o)};
+})();
+</script>
+<style>
+.mnb{position:fixed;inset:0;z-index:90;display:block!important;background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:fade .2s both}
+.mnb.out{opacity:0;transition:opacity .18s}
+.mnu{position:absolute;top:calc(64px + env(safe-area-inset-top,0px));right:10px;left:10px;max-height:calc(100vh - 160px);overflow:auto;padding:12px;border-radius:20px;background:rgba(10,12,20,.94);border:1px solid rgba(255,255,255,.1);box-shadow:0 20px 50px rgba(0,0,0,.55);transform-origin:top right;animation:mnd .28s cubic-bezier(.2,1.2,.4,1) both;color:#fff}
+@keyframes mnd{from{opacity:0;transform:translateY(-10px) scale(.92)}}
+.mnh{display:flex;justify-content:space-between;align-items:center;padding:2px 4px 8px}.mnh b{font:700 18px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.7)}
+.mnr{padding:6px 4px;border-top:1px solid rgba(255,255,255,.06);animation:mnr .3s ease both}@keyframes mnr{from{opacity:0;transform:translateX(12px)}}
+.mnp{display:flex;align-items:center;gap:10px;width:100%;background:none!important;border:0!important;box-shadow:none!important;color:#fff!important;font:700 17px Barlow,sans-serif;padding:6px 2px;text-align:left}
+.mnp i{width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}.mnp span{margin-left:auto;opacity:.4;font-size:20px}
+.mnr.on .mnp{color:var(--c)!important}
+.mns{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 4px 22px}.mns::-webkit-scrollbar{display:none}
+.mns button{flex:0 0 auto;border-radius:999px!important;border:1px solid color-mix(in srgb,var(--c) 45%,transparent)!important;background:color-mix(in srgb,var(--c) 14%,transparent)!important;color:#fff!important;font-size:13px;padding:6px 12px;box-shadow:none!important}
+.mns button:active{transform:scale(.92)}
+.mnf{display:flex;gap:8px;margin-top:8px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08)}.mnf button{flex:1;border-radius:12px}
+</style>
 </body></html>
