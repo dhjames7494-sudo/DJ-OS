@@ -860,9 +860,9 @@ setInterval(()=>{if(tab=='home'&&!document.querySelector('.ov')&&!document.activ
 .fn em{font-style:normal;width:92px;flex:0 0 92px;color:#a9c8e6}.fn i{display:block;height:22px;border-radius:6px;min-width:22px;background:var(--c);box-shadow:0 0 10px color-mix(in srgb,var(--c) 70%,transparent);transform-origin:left;animation:grow .8s cubic-bezier(.2,.9,.3,1.1) both;animation-delay:var(--d)}
 .fn b{font:700 16px 'Barlow Condensed'}
 @keyframes grow{from{transform:scaleX(0)}}
-.dn{position:relative;width:120px;height:120px;flex:0 0 120px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--p)*1%),rgba(255,255,255,.1) 0);box-shadow:0 0 18px color-mix(in srgb,var(--c) 50%,transparent)}
-.dn::before{content:'';position:absolute;inset:12px;border-radius:50%;background:#0a1630}.dn div{position:relative;text-align:center;line-height:1.1}
-.dn b{font:700 26px 'Barlow Condensed'}
+.dnut{position:relative;width:120px;height:120px;flex:0 0 120px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--p)*1%),rgba(255,255,255,.1) 0);box-shadow:0 0 18px color-mix(in srgb,var(--c) 50%,transparent)}
+.dnut::before{content:'';position:absolute;inset:12px;border-radius:50%;background:#0a1630}.dnut div{position:relative;text-align:center;line-height:1.1}
+.dnut b{font:700 26px 'Barlow Condensed'}
 @media(prefers-reduced-motion:reduce){.jar .lq::before,.jar .lq::after,.ndl,.fn i{animation:none}}
 </style>
 <script>
@@ -887,7 +887,7 @@ wrap(L,'body',()=>{const ws=[...S.weights].sort((a,b)=>a.date.localeCompare(b.da
  return`<div class="hero"><h3>Weight journey</h3><div class="hrow"><div style="flex:1"><div class="hn">${lost>0?'−'+lost.toFixed(1):'0'}<span style="font-size:20px"> lbs down</span></div><div class="mu">Now ${cur} · ${Math.max(0,cur-190).toFixed(1)} to 190</div></div>${ws.length>1?`<span class="chip ${d<0?'g':d>0?'r':''}">${d<0?'▼ '+(-d).toFixed(1):d>0?'▲ '+d.toFixed(1):'± 0'} last weigh-in</span>`:''}</div>
  <div class="trk" style="--p:${p}"><i></i><span class="me">🏃</span><span class="fl2" style="left:0">${st}</span><span class="fl2" style="left:${p190}%">190 🏁</span><span class="fl2" style="left:100%">185 🏆</span></div></div>`});
 wrap(L,'train',()=>{const w=wk(),t=today(),c=S.workouts.filter(x=>w.includes(x.date)).length,tg=wkTarget(),p=cl(c/tg*100,0,100);
- return`<div class="hero"><div class="hrow"><div class="dn" style="--p:${p};--c:${c>=tg?'#4fd18b':'#ff7a3d'}"><div><b>${c}/${tg}</b><br><span class="mu">this week</span></div></div><div style="flex:1"><h3>Training</h3><div style="font-weight:600">${c>=tg?'Weekly target hit. Anything else is bonus 💪':(tg-c)+' more to hit this week'}</div><div class="mu">+50 XP every workout</div></div></div>
+ return`<div class="hero"><div class="hrow"><div class="dnut" style="--p:${p};--c:${c>=tg?'#4fd18b':'#ff7a3d'}"><div><b>${c}/${tg}</b><br><span class="mu">this week</span></div></div><div style="flex:1"><h3>Training</h3><div style="font-weight:600">${c>=tg?'Weekly target hit. Anything else is bonus 💪':(tg-c)+' more to hit this week'}</div><div class="mu">+50 XP every workout</div></div></div>
  <div class="wd">${w.map((d,i)=>{const on=S.workouts.some(x=>x.date==d),r=S.rest[d];return`<div class="${on?'on':''}${d==t?' td':''}"><span>${on?'🔥':r?'😴':''}</span>${dayN[i]}</div>`}).join('')}</div></div>`});
 wrap(L,'food',()=>{const w=wk(),c=S.meals.filter(x=>w.includes(x.date)).length;
  return`<div class="hero"><h3>Meals-out tokens</h3><div class="mu">You get 3 a week. Each meal out spends one.</div><div class="tk">${[0,1,2].map(i=>`<span class="${i<c?'u':''}">🍔</span>`).join('')}${c>3?Array.from({length:c-3},()=>'<span class="x">✖</span>').join(''):''}</div>
@@ -902,7 +902,7 @@ wrap(B,'leads',()=>{const ls=S.leads,t=today(),cnt={};ST.forEach(s=>cnt[s]=ls.fi
  return`<div class="hero"><div class="hrow"><div style="flex:1"><h3>Pipeline</h3><div class="hn">${ls.filter(l=>l.st!='Won'&&l.st!='Lost').length}<span style="font-size:20px"> open</span></div></div><div style="text-align:right">${wr!=null?`<span class="chip ${wr>=40?'g':'y'}">🏆 ${wr}% win rate</span><br>`:''}${due?`<span class="chip r">⏰ ${due} follow-up${due>1?'s':''} due</span>`:`<span class="chip g">✓ follow-ups clear</span>`}</div></div>
  <div class="fn">${ST.map((s,i)=>`<div><em>${s}</em><i style="--c:${SC[s]};width:${cnt[s]/mx*70}%;--d:${i*.08}s"></i><b>${cnt[s]}</b></div>`).join('')}</div></div>`});
 wrap(B,'jobs',()=>{const rev=S.jobs.reduce((a,j)=>a+(+j.rev||0),0),cost=S.jobs.reduce((a,j)=>a+(+j.cost||0),0),m=rev?(rev-cost)/rev*100:0,goal=[1e4,25e3,5e4,1e5,25e4,5e5,1e6].find(x=>x>rev)||1e6,p=cl(rev/goal*100,0,100),mc=m>=35?'#4fd18b':m>=30?'#ffc94d':'#ff5a5a';
- return`<div class="hero"><div class="hrow"><div style="flex:1"><h3>Revenue race</h3><div class="hn" style="font-size:38px">${M(rev)}</div><div class="mu">Next stop ${M(goal)} · ${M(goal-rev)} to go</div></div>${rev?`<div class="dn" style="--p:${cl(m,0,100)};--c:${mc};width:96px;height:96px;flex-basis:96px"><div><b style="font-size:22px">${m.toFixed(0)}%</b><br><span class="mu" style="font-size:11px">margin</span></div></div>`:''}</div>
+ return`<div class="hero"><div class="hrow"><div style="flex:1"><h3>Revenue race</h3><div class="hn" style="font-size:38px">${M(rev)}</div><div class="mu">Next stop ${M(goal)} · ${M(goal-rev)} to go</div></div>${rev?`<div class="dnut" style="--p:${cl(m,0,100)};--c:${mc};width:96px;height:96px;flex-basis:96px"><div><b style="font-size:22px">${m.toFixed(0)}%</b><br><span class="mu" style="font-size:11px">margin</span></div></div>`:''}</div>
  <div class="trk" style="--p:${p};margin-bottom:10px"><i></i><span class="me">🚚</span></div><div class="mu">${S.jobs.length} job${S.jobs.length==1?'':'s'} logged · ${m>=35?'Margins in the target zone 🔥':rev?'Aim for 35%+ margin':'Log a finished job to start the race'}</div></div>`});
 
 /* ---------- Finances ---------- */
@@ -921,7 +921,7 @@ window.stash=function(i,a){const g=FN().goals[i];g.dep=g.dep||[];g.dep.push({d:t
 wrap(FV,'pause',()=>{const p=FN().pause,sk=p.filter(x=>x.res=='Skipped'),bo=p.filter(x=>x.res=='Bought').length,kept=sum(sk),wr=sk.length+bo?Math.round(sk.length/(sk.length+bo)*100):null;
  return`<div class="hero"><div class="hrow"><div class="jar gold" style="--h:${cl(kept/Math.max(500,Math.ceil((kept+1)/500)*500)*100,4,100)}"><div class="lq"></div><b>🛡️</b></div><div style="flex:1"><h3>The vault</h3><div class="hn" style="font-size:38px">${M(kept)}</div><div class="mu">kept by not buying</div>${wr!=null?`<span class="chip g">💪 ${wr}% willpower</span>`:''}</div></div></div>`});
 wrap(FV,'month',()=>{const f=FN(),ti=sum(mo(f.inc)),te=sum(mo(f.exp)),left=ti-te,p=ti?cl(te/ti*100,0,100):0,c=!ti?'#6fd0ff':p<70?'#4fd18b':p<90?'#ffc94d':'#ff5a5a',dl=new Date(new Date().getFullYear(),new Date().getMonth()+1,0).getDate()-new Date().getDate()+1;
- return`<div class="hero"><div class="hrow"><div class="dn" style="--p:${p};--c:${c}"><div><b>${ti?Math.round(p)+'%':'–'}</b><br><span class="mu" style="font-size:11px">spent</span></div></div><div style="flex:1"><h3>This month</h3><div class="hn" style="font-size:36px;color:${left<0?'#ff9d9d':'#eaf6ff'}">${left<0?'−':''}${M(Math.abs(left))}</div><div class="mu">${left>=0?'left to work with':'over this month'} · ${dl} day${dl>1?'s':''} left${left>0?' · about '+M(left/dl)+'/day':''}</div></div></div></div>`});
+ return`<div class="hero"><div class="hrow"><div class="dnut" style="--p:${p};--c:${c}"><div><b>${ti?Math.round(p)+'%':'–'}</b><br><span class="mu" style="font-size:11px">spent</span></div></div><div style="flex:1"><h3>This month</h3><div class="hn" style="font-size:36px;color:${left<0?'#ff9d9d':'#eaf6ff'}">${left<0?'−':''}${M(Math.abs(left))}</div><div class="mu">${left>=0?'left to work with':'over this month'} · ${dl} day${dl>1?'s':''} left${left>0?' · about '+M(left/dl)+'/day':''}</div></div></div></div>`});
 
 /* ---------- Celebrate wins anywhere ---------- */
 function snap(){const f=FN(),cr=[...f.credit].sort((a,b)=>a.date.localeCompare(b.date)),ws=[...S.weights].sort((a,b)=>a.date.localeCompare(b.date));
@@ -963,5 +963,61 @@ header h1.mq .mt{position:relative;display:block;white-space:nowrap;font:700 cla
  text-shadow:0 0 4px #fff,0 0 12px #ffd36b,0 0 24px #ff9f1a,0 0 40px rgba(255,140,20,.7);animation:flick2 6s infinite}
 @keyframes flick2{0%,92%,100%{opacity:1}93%{opacity:.55}94%{opacity:1}96%{opacity:.7}97%{opacity:1}}
 @media(prefers-reduced-motion:reduce){header h1.mq .bl,header h1.mq .mt{animation:none}}
+</style>
+<style>
+/* ===== Living cards: spinning neon edge + glow ===== */
+@property --ang{syntax:'<angle>';initial-value:0deg;inherits:false}
+main .c,.qs,.hero,.pc,.bdg{position:relative}
+:is(main .c,.qs,.hero,.pc,.bdg)::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;z-index:3;
+ background:conic-gradient(from var(--ang),transparent 0 52%,rgba(47,123,255,.0) 55%,#2f7bff 68%,#9ff0ff 76%,#ffffff 78%,#ffd36b 81%,transparent 92%);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+ filter:drop-shadow(0 0 6px rgba(111,208,255,.9));animation:spinb var(--sp,7s) linear infinite;animation-delay:var(--dl,0s);animation-play-state:paused}
+.vis::before{animation-play-state:running!important}
+.bdg.lk::before{display:none}
+@keyframes spinb{to{--ang:360deg}}
+main .c.vis,.qs.vis{animation:glowc 4.5s ease-in-out infinite alternate;animation-delay:var(--dl,0s)}
+@keyframes glowc{from{box-shadow:0 2px 10px rgba(0,0,0,.18),0 0 0 rgba(80,170,255,0)}to{box-shadow:0 2px 10px rgba(0,0,0,.18),0 0 22px rgba(80,170,255,.45)}}
+#m.stag>.c.vis,#m.stag>.qs.vis{animation:rise .45s cubic-bezier(.2,.9,.3,1.15) both;animation-delay:calc(var(--i,0)*45ms)}
+.hn{animation:hnp 3.5s ease-in-out infinite alternate}@keyframes hnp{to{text-shadow:0 0 26px rgba(140,220,255,1),0 0 6px #fff}}
+/* Unfinished quests give a little nudge */
+.q:not(.dn){animation:nudge 6s ease-in-out infinite;animation-delay:var(--nd,0s)}
+@keyframes nudge{0%,88%,100%{transform:none}90%{transform:rotate(-1.4deg) translateX(-2px)}92%{transform:rotate(1.4deg) translateX(2px)}94%{transform:rotate(-1deg)}96%{transform:rotate(.6deg)}}
+.q:not(.dn) .qi{animation:qglow 2.4s ease-in-out infinite alternate}@keyframes qglow{to{box-shadow:0 0 14px rgba(111,208,255,.75)}}
+/* Press to tilt */
+.tilt{transition:transform .15s ease-out}
+@media(prefers-reduced-motion:reduce){:is(main .c,.qs,.hero,.pc,.bdg)::before,main .c.vis,.qs.vis,.hn,.q,.q .qi{animation:none!important}}
+</style>
+<script>
+(()=>{
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('vis',e.isIntersecting)),{rootMargin:'40px'}):null;
+function wire(){document.querySelectorAll('main .c,.qs,.hero,.pc,.bdg').forEach((el,i)=>{
+  if(!el.style.getPropertyValue('--dl')){el.style.setProperty('--dl',(-Math.random()*7).toFixed(2)+'s');el.style.setProperty('--sp',(6+Math.random()*3).toFixed(1)+'s')}
+  io?io.observe(el):el.classList.add('vis')});
+ document.querySelectorAll('.q:not(.dn)').forEach((q,i)=>q.style.setProperty('--nd',(i*1.3)+'s'))}
+const base=render;render=function(){base();wire()};
+// Tilt cards toward your finger while pressing
+if(!RM){let t=null;
+ document.addEventListener('pointerdown',e=>{const c=e.target.closest('.hero,.pc,.qs,main .c');if(!c||e.target.closest('input,textarea,select'))return;t=c;
+  const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+  c.classList.add('tilt');c.style.transform=`perspective(700px) rotateX(${(-y*5).toFixed(2)}deg) rotateY(${(x*6).toFixed(2)}deg) scale(.985)`},{passive:true});
+ const up=()=>{if(t){t.style.transform='';t=null}};
+ ['pointerup','pointercancel','pointerleave','scroll'].forEach(ev=>addEventListener(ev,up,{passive:true}))}
+render();
+})();
+</script>
+<style>
+nav{z-index:40}nav button{overflow:visible!important;padding:0 2px!important;font-size:12.5px!important;letter-spacing:-.01em}
+/* Moving aurora behind everything */
+body::before{content:'';position:fixed;inset:-25%;z-index:-1;pointer-events:none;
+ background:radial-gradient(28% 22% at 20% 30%,rgba(47,123,255,.55),transparent 70%),radial-gradient(24% 20% at 80% 20%,rgba(111,208,255,.45),transparent 70%),radial-gradient(30% 24% at 70% 75%,rgba(120,80,255,.35),transparent 70%),radial-gradient(26% 20% at 25% 80%,rgba(0,200,200,.3),transparent 70%);
+ filter:blur(30px);animation:aur 22s ease-in-out infinite alternate}
+@keyframes aur{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(6%,-4%) rotate(8deg)}100%{transform:translate(-5%,5%) rotate(-6deg)}}
+/* Quick actions glow and float */
+.qa button{position:relative;background:linear-gradient(160deg,rgba(47,123,255,.28),rgba(10,22,48,.85));border:1px solid rgba(111,208,255,.45);color:#eaf6ff;box-shadow:0 0 14px rgba(60,150,255,.25);animation:bob 4s ease-in-out infinite}
+.qa button:nth-child(2){animation-delay:-.7s}.qa button:nth-child(3){animation-delay:-1.4s}.qa button:nth-child(4){animation-delay:-2.1s}.qa button:nth-child(5){animation-delay:-2.8s}.qa button:nth-child(6){animation-delay:-3.5s}
+@keyframes bob{50%{transform:translateY(-3px);box-shadow:0 6px 20px rgba(60,150,255,.45)}}
+.qa button:active{animation:none}
+@media(prefers-reduced-motion:reduce){body::before,.qa button{animation:none}}
 </style>
 </body></html>
