@@ -99,10 +99,9 @@ function render(){
  $('nv').innerHTML=TABS.map(t=>`<button class="${tab==t[0]?'on':''}" onclick="go('${t[0]}')">${t[1]}</button>`).join('');
  $('m').innerHTML={home,cal,life,biz,fin,prog,pas}[tab]();celeb();
  const vk=tab+'|'+(tab=='life'?sub.lifestyle:tab=='biz'?sub.business+'|'+(cf.open||''):''),hs={tab,sl:sub.lifestyle,sb:sub.business,co:cf.open};
- if(vk!=lastV){try{if(!lastV)history.replaceState(hs,'');else if(!popping)history.pushState(hs,'')}catch(e){}if(lastV)window.scrollTo(0,0);lastV=vk}
+ if(vk!=lastV){if(lastV)window.scrollTo(0,0);lastV=vk}
  popping=false;S.sub={lifestyle:sub.lifestyle,business:sub.business};save()}
 let lastV='',popping=false;
-addEventListener('popstate',e=>{const s=e.state;if(!s||!s.tab)return;popping=true;tab=s.tab;sub.lifestyle=s.sl||'water';sub.business=s.sb||'leads';cf.open=s.co||null;render()});
 const wkTarget=()=>S.busy?2:3;
 function stats(){const w=wk(),t=today(),past=w.filter(d=>d<=t);
  const wo=S.workouts.filter(x=>w.includes(x.date)).length,me=S.meals.filter(x=>w.includes(x.date)).length;
@@ -1504,5 +1503,23 @@ render();
   else if(t=='weight'){S.weights.push({date:d,lbs:+a[2]});done.push(`${a[2]} lbs (${nice(d)})`)}
   else if(t=='workout'){S.workouts.push({date:d,note:a[2]||'Workout'});done.push(`workout (${nice(d)})`)}});
  if(done.length){S.lnk.push(key);save();setTimeout(()=>{render();window.snack&&snack('Added from Claude: '+done.join(', '))},700)}})();
+</script>
+<script>
+/* Phone back button: close any popup and go straight to Home. On Home with nothing open, back exits as normal. */
+(()=>{
+const pop=()=>document.querySelector('div.ov,div.sh');
+let skip=0;
+function need(){return tab!='home'||!!pop()}
+function sync(){if(skip)return;const has=!!(history.state&&history.state.bk);
+ if(need()&&!has)history.pushState({bk:1},'');
+ else if(!need()&&has){skip=1;history.back()}}
+const base=render;render=function(){base();sync()};
+new MutationObserver(()=>sync()).observe(document.body,{childList:true});
+addEventListener('popstate',()=>{if(skip){skip=0;return}
+ document.querySelectorAll('div.ov,div.sh').forEach(x=>x.remove());
+ ['cal','biz'].forEach(resetPg);
+ tab='home';scrollTo(0,0);render()});
+sync();
+})();
 </script>
 </body></html>
