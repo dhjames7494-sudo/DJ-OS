@@ -533,7 +533,7 @@ function prog(){const g=G(),t=today(),w=wk(),wo=S.workouts.filter(x=>w.includes(
  <h2>Business &amp; life milestones</h2><div class="c">${MS.map(x=>`<div class="r sp" style="margin:4px 0"><span>${S.ms[x[0]]?'✓ ':''}${x[1]}</span><button class="s ${S.ms[x[0]]?'p':''}" onclick="S.ms['${x[0]}']=S.ms['${x[0]}']?0:today();save();render()">${S.ms[x[0]]?S.ms[x[0]]:'Mark done'}</button></div>`).join('')}<div class="mu">Each is +150 XP. You check these off yourself.</div></div>
  <h2>Personal records</h2><div class="c">Best daily streak: <b>${g.best}</b> days<br>Most water in a day: <b>${g.pr.water} oz</b><br>Most workouts in a week: <b>${g.pr.wkw}</b>${g.pr.low?`<br>Lowest weight: <b>${g.pr.low} lbs</b>`:''}</div>
  <h2>Growth log</h2><div class="c"><div class="mu">Therapy, reading, courses, anything that builds you. +20 XP each.</div><input id="gl" placeholder="What did you do?" style="margin-top:6px"><button class="p" style="width:100%;margin-top:6px" onclick="if(v('gl')){S.growth.push({date:today(),note:v('gl')});save();render()}">Log it</button>${S.growth.slice(-3).reverse().map(x=>`<div class="mu">${x.date} ${esc(x.note)}</div>`).join('')}</div>
- <h2>Progression history</h2><div class="c">${hs.map(h=>`<div class="r sp"><span>${esc(h[0].replace(/^m/,'Milestone '))}</span><span class="mu">${h[1]}</span></div>`).join('')||'<div class="mu">Unlocks will appear here.</div>'}<label style="margin-top:8px"><input type="checkbox" style="width:auto;min-height:0" ${S.fx?'checked':''} onchange="S.fx=this.checked;save()"> Celebration pop-ups</label></div>`}
+ <h2>Progression history</h2><div class="c">${hs.map(h=>`<div class="r sp"><span>${esc(h[0].replace(/^m/,'Milestone '))}</span><span class="mu">${h[1]}</span></div>`).join('')||'<div class="mu">Unlocks will appear here.</div>'}<label style="margin-top:8px"><input type="checkbox" style="width:auto;min-height:0" ${S.fx?'checked':''} onchange="S.fx=this.checked;save()"> Celebration pop-ups</label><label style="margin-top:6px"><input type="checkbox" style="width:auto;min-height:0" ${S.snd!==false?'checked':''} onchange="S.snd=this.checked;save();if(this.checked&&window.sfx)sfx('scratch')"> DJ sounds</label></div>`}
 render();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script><style>
@@ -1690,4 +1690,52 @@ window.openMenu=function(){if(document.querySelector('.mnb'))return document.que
 .mns button:active{transform:scale(.92)}
 .mnf{display:flex;gap:8px;margin-top:8px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08)}.mnf button{flex:1;border-radius:12px}
 </style>
+<script>
+/* DJ sounds: original sounds synthesized with Web Audio (no audio files, works offline) */
+(()=>{
+let A=null,M=null,quiet=0;const last={};
+const on=()=>S.snd!==false;
+function ctx(){if(!A){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;A=new C();
+ const comp=A.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=6;comp.connect(A.destination);
+ M=A.createGain();M.gain.value=.55;M.connect(comp)}
+ if(A.state=='suspended')A.resume();return A}
+document.addEventListener('pointerdown',()=>{if(on())ctx()},{passive:true,capture:true});
+const noiseBuf=s=>{const b=A.createBuffer(1,A.sampleRate*s,A.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b};
+function env(g,t,a,peak,dec){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+dec)}
+function osc(type,f,t,dur,peak,f2,out){const o=A.createOscillator(),g=A.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);env(g,t,.005,peak,dur);o.connect(g).connect(out||M);o.start(t);o.stop(t+dur+.05)}
+function noise(t,dur,peak,ft,f,q,out){const n=A.createBufferSource(),fl=A.createBiquadFilter(),g=A.createGain();n.buffer=noiseBuf(dur+.1);fl.type=ft;fl.frequency.value=f;fl.Q.value=q||1;env(g,t,.003,peak,dur);n.connect(fl).connect(g).connect(out||M);n.start(t);n.stop(t+dur+.1);return fl}
+const kick=(t,v=1)=>{osc('sine',160,t,.35,.9*v,42);noise(t,.02,.25*v,'highpass',3000)};
+const clap=t=>[0,.012,.024].forEach(d=>noise(t+d,.09,.35,'bandpass',1400,1.4));
+const S_={
+ /* quick 808 thump: logging a quest, XP gained */
+ hit(t){kick(t,.8);osc('triangle',880,t,.06,.08)},
+ /* tap tick: water, walks, small adds */
+ tick(t){osc('sine',1200,t,.05,.18,700);noise(t,.015,.12,'highpass',5000)},
+ /* ka-ching: money saved, revenue, debt paid */
+ cash(t){noise(t,.05,.3,'bandpass',4500,2);osc('square',1319,t+.03,.12,.12);osc('square',1760,t+.09,.35,.14);osc('sine',2637,t+.09,.4,.08)},
+ /* vinyl scratch */
+ scratch(t){const fl=noise(t,.42,.6,'bandpass',900,3);const fr=fl.frequency;[[0,500],[.08,2600],[.16,700],[.26,2200],[.38,600]].forEach(([d,f])=>fr.linearRampToValueAtTime(f,t+d))},
+ /* air horn: goal hit */
+ horn(t){[[0,.16],[.2,.1],[.34,.5]].forEach(([d,l])=>{const lp=A.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2400;lp.connect(M);
+  [466,470,350,233].forEach((f,i)=>osc('sawtooth',f,t+d,l,i==3?.06:.09,f*.97,lp))})},
+ /* crowd cheer swell */
+ cheer(t){const g=A.createGain();g.connect(M);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.5);g.gain.exponentialRampToValueAtTime(.0001,t+2.2);
+  for(let i=0;i<14;i++)noise(t+Math.random()*1.2,.25+Math.random()*.6,.25,'bandpass',900+Math.random()*1800,2,g)},
+ /* scratch, then the bass drop: level up */
+ drop(t){S_.scratch(t);const d=t+.5;kick(d,1.2);clap(d);osc('sine',110,d,1.4,.8,38);osc('sawtooth',55,d,1.2,.12,40);[0,.25,.5,.75].forEach(x=>{kick(d+.5+x*.5,.7)});S_.cheer(d+.2)},
+ /* trophy / milestone / perfect day */
+ trophy(t){kick(t);clap(t);S_.horn(t+.12);S_.cheer(t+.3)}
+};
+const rank={tick:1,hit:2,cash:2,scratch:2,horn:3,cheer:3,trophy:4,drop:5};
+window.sfx=function(n){if(!on()||!S_[n])return;const c=ctx();if(!c)return;const now=performance.now();
+ if(now<quiet&&rank[n]<4)return;if(last[n]&&now-last[n]<90)return;last[n]=now;
+ if(rank[n]>=3)quiet=now+(rank[n]>=4?1800:700);try{S_[n](c.currentTime+.01)}catch(e){}};
+/* Hook into what the app already shows: celebrations, XP popups, money popups, goal confetti */
+const cf=window.confetti;if(cf)window.confetti=function(){setTimeout(()=>sfx('horn'),0);return cf.apply(this,arguments)};
+new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType!=1)continue;const c=n.classList,tx=n.textContent||'';
+ if(c.contains('ov')){if(/LEVEL UP/.test(tx))sfx('drop');else if(/TROPHY|MILESTONE|PERFECT DAY/.test(tx))sfx('trophy')}
+ else if(c.contains('xpf'))sfx(/\$/.test(tx)?'cash':'hit');
+ else if(c.contains('flt'))sfx('tick')}}).observe(document.body,{childList:true});
+})();
+</script>
 </body></html>
