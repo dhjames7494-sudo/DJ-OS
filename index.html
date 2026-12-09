@@ -64,7 +64,7 @@ header{background:linear-gradient(135deg,rgba(194,165,102,.35),rgba(209,113,63,.
 input,select,textarea{background:color-mix(in srgb,var(--bg) 70%,var(--sf))}
 #dt{color:#eaf6ff;font-weight:600;text-shadow:0 1px 4px rgba(0,0,0,.5)}
 </style></head><body>
-<header><h1>DJ OS</h1><div class="r"><span class="mu" id="dt"></span><button class="s" onclick="theme()">◐</button></div></header>
+<header><h1 class="brand"><span class="b1">DJ's</span><span class="b2">Life</span></h1><div class="r"><span class="mu" id="dt"></span><button class="s" onclick="theme()">◐</button></div></header>
 <main id="m"></main>
 <nav id="nv"></nav>
 <script>
@@ -947,4 +947,12 @@ render();
 .ttsb{display:block;width:100%;height:190px;object-fit:contain;background:#033828;border-radius:16px;margin:12px 0 4px;border:1px solid rgba(127,220,140,.45);box-shadow:0 8px 26px rgba(20,90,50,.55),0 0 18px rgba(127,220,140,.25)}
 </style>
 <script>(()=>{const b0=biz;biz=function(){return'<img src="tts-banner.jpg" alt="Tropical Terrain Solutions" class="ttsb">'+b0()};render()})();</script>
+<style>
+header h1.brand{position:relative;display:flex;align-items:baseline;gap:8px;margin:0;font:700 34px/1 'Barlow Condensed',Barlow,sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#fff;background:none;-webkit-background-clip:initial;background-clip:initial;text-shadow:none;isolation:isolate}
+header h1.brand::before{content:'';position:absolute;z-index:-1;left:-18px;right:-22px;top:-14px;bottom:-14px;border-radius:50%;background:radial-gradient(closest-side,rgba(190,235,255,.75),rgba(80,170,255,.35) 55%,transparent);filter:blur(6px);animation:halo 4s ease-in-out infinite alternate}
+header h1.brand .b1{color:#fff;font-style:italic;text-transform:none;text-shadow:0 0 10px rgba(255,255,255,.9),0 0 24px rgba(111,208,255,.9),0 3px 0 #0b3d91,0 6px 16px rgba(0,20,70,.6)}
+header h1.brand .b2{background:linear-gradient(180deg,#ffffff 10%,#9fe4ff 55%,#2f7bff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(80,170,255,.95)) drop-shadow(0 3px 0 #0b3d91) drop-shadow(0 6px 10px rgba(0,20,70,.55));font-size:40px;letter-spacing:.06em}
+@keyframes halo{to{opacity:.65;transform:scale(1.06)}}
+@media(prefers-reduced-motion:reduce){header h1.brand::before{animation:none}}
+</style>
 </body></html>
