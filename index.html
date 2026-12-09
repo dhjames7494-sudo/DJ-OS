@@ -557,10 +557,9 @@ const bz=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
 const ind=document.createElement('div');ind.id='nvi';document.body.appendChild(ind);
 const peek=document.createElement('div');peek.id='peek';document.body.appendChild(peek);
 const idx=t=>Math.max(0,ids.indexOf(t));
-const SUBS={life:[['water','Water'],['cals','Calories'],['body','Weight'],['train','Workouts'],['food','Meals'],['sleep','Sleep']],biz:[['leads','Leads'],['ig','Instagram'],['proj','Projects'],['week','Weekly review'],['net','Networking'],['price','Pricing'],['calc','Calculators'],['jobs','Jobs'],['mkt','Marketing']],fin:[['month','Budget'],['save','Savings'],['credit','Credit & debt'],['subs','Subscriptions'],['pause','Purchase pause'],['backup','Backup']],pas:[['music','Music'],['drone','Drone & YouTube'],['comm','Community'],['ms','Milestones'],['ideas','Idea parking lot']]};
-const PG=[];TABS.forEach(t=>{if(SUBS[t[0]])SUBS[t[0]].forEach(x=>PG.push([t[0],x[0],x[1]]));else PG.push([t[0],null,'']) });
-const getSub=t=>t=='life'?sub.lifestyle:t=='biz'?sub.business:t=='fin'?fsub:t=='pas'?psub:null;
-window.curPg=()=>{const t=tab=='prog'?'home':tab,s=getSub(t),i=PG.findIndex(p=>p[0]==t&&(!p[1]||p[1]==s));return i<0?0:i};
+// Swipe moves between the main pages (same order as the bottom nav). Sub-sections stay on their chip row.
+const PG=TABS.map(t=>[t[0],null,'']);
+window.curPg=()=>{const t=tab=='prog'?'home':tab,i=PG.findIndex(p=>p[0]==t);return i<0?0:i};
 window.goPg=p=>{if(p[1]){if(p[0]=='life')sub.lifestyle=p[1];else if(p[0]=='biz'){sub.business=p[1];cf.open=null}else if(p[0]=='fin')fsub=p[1];else psub=p[1]}
  if(tab==p[0]){window.__slide=1;render()}else go(p[0])};
 
@@ -598,12 +597,12 @@ document.addEventListener('touchmove',e=>{if(x0==null)return;const t=e.touches[0
  if(lock!='x')return;
  const i=curPg(),ni=i+(ddx<0?1:-1);target=PG[ni]||null;
  dx=target?ddx:ddx*.25;
- const p=Math.abs(dx)/(W()*.28);
+ const p=Math.abs(dx)/(W()*.22);
  m.style.transform=`translateX(${dx}px) rotate(${dx/W()*2}deg) scale(${1-Math.min(.06,Math.abs(dx)/W()*.12)})`;
  m.style.opacity=1-Math.min(.35,Math.abs(dx)/W()*.5);
  showPeek(p)},{passive:true});
 function end(){if(x0==null)return;x0=null;if(lock!='x')return;
- const v=Math.abs(dx)/Math.max(1,Date.now()-t0),go2=target&&(Math.abs(dx)>W()*.28||(v>.5&&Math.abs(dx)>40));
+ const v=Math.abs(dx)/Math.max(1,Date.now()-t0),go2=target&&(Math.abs(dx)>W()*.22||(v>.35&&Math.abs(dx)>35));
  peek.style.opacity=0;peek.classList.remove('go');
  if(go2){const s=dx<0?-1:1;m.style.transition='transform .16s ease-in,opacity .16s';m.style.transform=`translateX(${s*W()}px) rotate(${s*3}deg)`;m.style.opacity=0;
   const t=target;setTimeout(()=>{dir=-s;goPg(t)},150)}
