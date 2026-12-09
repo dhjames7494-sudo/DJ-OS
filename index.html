@@ -1040,4 +1040,86 @@ nav button.on::before{transform:scale(1.2) translateY(-1px)}
 nav button:nth-child(1)::before{content:'🏠'}nav button:nth-child(2)::before{content:'📅'}nav button:nth-child(3)::before{content:'💪'}nav button:nth-child(4)::before{content:'💼'}nav button:nth-child(5)::before{content:'💰'}nav button:nth-child(6)::before{content:'🎧'}
 </style>
 <script>document.addEventListener('visibilitychange',()=>document.body.classList.toggle('away',document.hidden));</script>
+<style>
+/* ===== Stories row ===== */
+.hi{margin:12px 2px 2px;font:700 22px 'Barlow Condensed',sans-serif;color:#eaf6ff;text-shadow:0 0 12px rgba(111,208,255,.6)}.hi small{display:block;font:500 13px Barlow,sans-serif;color:#a9c8e6;text-shadow:none}
+.st{display:flex;gap:12px;overflow-x:auto;padding:10px 2px 6px;scrollbar-width:none}.st::-webkit-scrollbar{display:none}
+.sb{flex:0 0 auto;width:66px;display:flex;flex-direction:column;align-items:center;gap:5px;padding:0;min-height:0;border:0;background:none;font-size:11.5px;color:#d9ecff}
+.sb .ring{position:relative;width:62px;height:62px;border-radius:50%;padding:3px;background:rgba(160,190,220,.35)}
+.sb.hot .ring{background:conic-gradient(from 200deg,#ffd36b,#ff7a3d,#ff3d8a,#7a5cff,#2f7bff,#6fd0ff,#ffd36b)}
+.sb.ok .ring{background:#4fd18b}
+.sb .ring span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;font-size:26px;background:radial-gradient(circle at 35% 30%,#1c3d78,#0a1630);border:2px solid #0a1630}
+.sb .ct{position:absolute;right:-2px;top:-2px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#ff3d5a;color:#fff;font:700 12px/20px Barlow;text-align:center;box-shadow:0 0 0 2px #0a1630}
+.sb.ok .ct{background:#4fd18b;color:#04210f}
+/* ===== Create button + sheet ===== */
+.cfab{position:fixed;right:16px;bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:35;width:56px;height:56px;border-radius:18px;border:0;padding:0;font-size:30px;line-height:1;color:#fff;
+ background:conic-gradient(from 200deg,#ffd36b,#ff7a3d,#ff3d8a,#7a5cff,#2f7bff,#6fd0ff,#ffd36b);box-shadow:0 6px 22px rgba(60,120,255,.55)}
+.cfab span{display:grid;place-items:center;width:100%;height:100%;border-radius:16px;background:rgba(10,22,48,.55)}
+.qsh{text-align:left}.qsh h3{text-align:center;margin:0 0 12px;color:#9fdcff}
+.qg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.qg button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 2px;min-height:0;border-radius:16px;font-size:12px;background:var(--bg);border:1px solid var(--ln)}
+.qg button span{font-size:26px}
+/* ===== Snackbar with undo ===== */
+.snk{position:fixed;left:14px;right:84px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:45;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:14px;background:#0f1d33;color:#eaf6ff;border:1px solid rgba(111,208,255,.4);box-shadow:0 8px 26px rgba(0,0,0,.45);animation:up .3s cubic-bezier(.2,.9,.3,1.1) both}
+.snk button{min-height:0;padding:6px 12px;border:0;background:none;color:#6fd0ff;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+/* ===== Nav badges ===== */
+nav button{position:relative}
+nav button[data-b]::after{content:attr(data-b);position:absolute;top:6px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ff3d5a;color:#fff;font:700 11px/18px Barlow;box-shadow:0 0 0 2px var(--sf)}
+</style>
+<script>
+(()=>{
+const bz=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
+const t0=()=>today();
+const dueF=()=>S.leads.filter(l=>l.fu&&l.fu<=t0()&&l.st!='Won'&&l.st!='Lost'&&!l.pause&&!l.stop).length;
+const igLate=()=>(S.ig||[]).filter(x=>x.st!='Posted'&&x.date&&x.date<t0()).length;
+const subsSoon=()=>FN().subs.filter(s=>s.next&&s.next>=t0()&&s.next<=addD(t0(),3)).length;
+const focusLater=id=>setTimeout(()=>{const e=$(id);if(e){e.scrollIntoView({behavior:'smooth',block:'center'});e.focus()}},380);
+
+/* Stories row on Home */
+function stories(){const t=t0(),w=S.water[t]||0,wl=S.walks[t]||0,tr=S.workouts.some(x=>x.date==t)||S.rest[t],ev=evs(t).length,df=dueF(),il=igLate(),ss=subsSoon(),
+ cr=[...FN().credit].sort((a,b)=>a.date.localeCompare(b.date)),crOld=!cr.length||cr[cr.length-1].date<addD(t,-30),
+ pr=PN().prac.some(x=>x.date&&wk().includes(x.date));
+ const it=[['💧','Water',w>=S.target?'ok':'hot',w>=S.target?'✓':'',"sub.lifestyle='water';go('life')"],
+  ['🐾','Luna',wl>=2?'ok':'hot',wl>=2?'✓':wl+'/2',"walk(1)"],
+  ['🏋️','Train',tr?'ok':'hot',tr?'✓':'',"sub.lifestyle='train';go('life')"],
+  ['📅','Today',ev?'hot':'',ev||'',"calDay=today();go('cal')"],
+  ['📇','Leads',df?'hot':'',df||'',"sub.business='leads';cf.open=null;go('biz')"],
+  ['📸','Insta',il?'hot':'',il||'',"sub.business='ig';go('biz')"],
+  ['💰','Money',ss?'hot':'',ss||'',"fsub='month';go('fin')"],
+  ['📈','Credit',crOld?'hot':'',crOld?'!':'',"fsub='credit';go('fin')"],
+  ['🎧','Music',pr?'ok':'hot',pr?'✓':'',"psub='music';go('pas')"]];
+ const h=new Date().getHours(),g=h<12?'Good morning':h<17?'Good afternoon':'Good evening',left=it.filter(x=>x[2]=='hot').length;
+ return`<div class="hi">${g}, DJ 👋<small>${left?left+' thing'+(left>1?'s':'')+' waiting on you. Tap a circle to jump in.':'Everything’s handled. Enjoy it.'}</small></div>
+ <div class="st">${it.map(x=>`<button class="sb ${x[2]}" onclick="${x[4]}"><div class="ring"><span>${x[0]}</span>${x[3]!==''?`<b class="ct">${x[3]}</b>`:''}</div>${x[1]}</button>`).join('')}</div>`}
+const g0=gcard;gcard=function(){return stories()+g0()};
+
+/* Create sheet: log anything from anywhere */
+const ACT=[['💧','Bottle',"addW(S.bottle)"],['🐾','Walk',"walk(1)"],['🏋️','Workout',"qWorkout()"],['😴','Rest day',"qRest()"],
+ ['⚖️','Weight',"sub.lifestyle='body';go('life');focusLater('wl')"],['🍔','Meal out',"sub.lifestyle='food';go('life');focusLater('ml')"],['📇','Lead',"sub.business='leads';cf.open=null;go('biz');focusLater('ln')"],['📅','Event',"go('cal');focusLater('et')"],
+ ['💵','Spent',"fsub='month';go('fin');focusLater('fa')"],['🏦','Save $',"fsub='save';go('fin')"],['📈','Credit',"fsub='credit';go('fin');focusLater('cs')"],['🎧','Practice',"psub='music';go('pas');focusLater('pm_m')"]];
+window.focusLater=focusLater;
+window.qWorkout=()=>{S.workouts.push({date:t0(),note:'Workout'});save();render();snack('Workout logged 💪',()=>{const i=S.workouts.map(x=>x.date).lastIndexOf(t0());if(i>=0)S.workouts.splice(i,1);save();render()})};
+window.qRest=()=>{if(S.rest[t0()])return;S.rest[t0()]=1;save();render();snack('Rest day logged 😴',()=>{S.rest[t0()]=0;save();render()})};
+window.openCreate=function(){bz(8);const o=document.createElement('div');o.className='ov';o.style.placeItems='end stretch';
+ const sh=document.createElement('div');sh.className='sh qsh';const close=()=>{o.remove();sh.remove()};o.onclick=close;
+ sh.innerHTML=`<h3>Log something</h3><div class="qg">${ACT.map((a,i)=>`<button data-i="${i}"><span>${a[0]}</span>${a[1]}</button>`).join('')}</div>`;
+ sh.querySelectorAll('button').forEach(b=>b.onclick=()=>{close();new Function(ACT[+b.dataset.i][2])()});document.body.append(o,sh)};
+const fab=document.createElement('button');fab.className='cfab';fab.setAttribute('aria-label','Log something');fab.innerHTML='<span>+</span>';fab.onclick=openCreate;document.body.appendChild(fab);
+
+/* Snackbar with undo */
+let sk=null,skT;window.snack=function(msg,undo){if(sk)sk.remove();clearTimeout(skT);sk=document.createElement('div');sk.className='snk';sk.innerHTML=`<span>${msg}</span>`;
+ if(undo){const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{undo();sk.remove();sk=null;bz(6)};sk.appendChild(b)}document.body.appendChild(sk);skT=setTimeout(()=>{sk&&sk.remove();sk=null},4000)};
+const aW=addW;addW=function(o){aW(o);if(o>0)snack(`+${o} oz water 💧`,()=>aW(-o))};
+const aK=walk;walk=function(d){aK(d);if(d>0)snack('Luna walk logged 🐾',()=>aK(-1))};
+
+/* Nav badges, hide extra button on Calendar, tap active tab to jump to top */
+const base=render;render=function(){base();
+ const bs=$('nv').querySelectorAll('button'),ix=Object.fromEntries(TABS.map((t,i)=>[t[0],i])),set=(k,n)=>{const b=bs[ix[k]];if(!b)return;n?b.setAttribute('data-b',n>9?'9+':n):b.removeAttribute('data-b')};
+ const t=t0();set('cal',evs(t).length);set('biz',dueF()+igLate());set('fin',subsSoon());
+ const hl=[(S.water[t]||0)<S.target,(S.walks[t]||0)<2,!(S.workouts.some(x=>x.date==t)||S.rest[t])].filter(Boolean).length;set('home',tab=='home'?0:hl);
+ fab.style.display=tab=='cal'?'none':''};
+document.addEventListener('click',e=>{const b=e.target.closest('nav button.on');if(b)window.scrollTo({top:0,behavior:'smooth'})},true);
+render();
+})();
+</script>
 </body></html>
