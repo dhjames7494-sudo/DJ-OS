@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>DJ OS</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0a1630"><link rel="apple-touch-icon" href="icon-192.png?v=2"><link rel="icon" href="icon-192.png?v=2">
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Main Character</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0a1630"><link rel="apple-touch-icon" href="icon-192.png?v=2"><link rel="icon" href="icon-192.png?v=2">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -64,7 +64,7 @@ header{background:linear-gradient(135deg,rgba(194,165,102,.35),rgba(209,113,63,.
 input,select,textarea{background:color-mix(in srgb,var(--bg) 70%,var(--sf))}
 #dt{color:#eaf6ff;font-weight:600;text-shadow:0 1px 4px rgba(0,0,0,.5)}
 </style></head><body>
-<header><h1 class="brand"><span class="b1">DJ's</span><span class="b2">Life</span></h1><div class="r"><span class="mu" id="dt"></span><button class="s" onclick="theme()">◐</button></div></header>
+<header><h1 class="mq"><span class="bl"></span><span class="bl b"></span><small>★ STARRING DJ ★</small><span class="mt">MAIN CHARACTER</span></h1><div class="r"><span class="mu" id="dt"></span><button class="s" onclick="theme()">◐</button></div></header>
 <main id="m"></main>
 <nav id="nv"></nav>
 <script>
@@ -948,11 +948,20 @@ render();
 </style>
 <script>(()=>{const b0=biz;biz=function(){return'<img src="tts-banner.jpg" alt="Tropical Terrain Solutions" class="ttsb">'+b0()};render()})();</script>
 <style>
-header h1.brand{position:relative;display:flex;align-items:baseline;gap:8px;margin:0;font:700 34px/1 'Barlow Condensed',Barlow,sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#fff;background:none;-webkit-background-clip:initial;background-clip:initial;text-shadow:none;isolation:isolate}
-header h1.brand::before{content:'';position:absolute;z-index:-1;left:-18px;right:-22px;top:-14px;bottom:-14px;border-radius:50%;background:radial-gradient(closest-side,rgba(190,235,255,.75),rgba(80,170,255,.35) 55%,transparent);filter:blur(6px);animation:halo 4s ease-in-out infinite alternate}
-header h1.brand .b1{color:#fff;font-style:italic;text-transform:none;text-shadow:0 0 10px rgba(255,255,255,.9),0 0 24px rgba(111,208,255,.9),0 3px 0 #0b3d91,0 6px 16px rgba(0,20,70,.6)}
-header h1.brand .b2{background:linear-gradient(180deg,#ffffff 10%,#9fe4ff 55%,#2f7bff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(80,170,255,.95)) drop-shadow(0 3px 0 #0b3d91) drop-shadow(0 6px 10px rgba(0,20,70,.55));font-size:40px;letter-spacing:.06em}
-@keyframes halo{to{opacity:.65;transform:scale(1.06)}}
-@media(prefers-reduced-motion:reduce){header h1.brand::before{animation:none}}
+header{padding-top:12px}
+header h1.mq{position:relative;margin:0;padding:9px 16px 8px;border-radius:10px;text-align:center;line-height:1;color:#fff;background:linear-gradient(180deg,#1a0f05,#2b1708);text-shadow:none;-webkit-background-clip:initial;background-clip:initial;
+ box-shadow:0 0 0 2px #7a4b12,0 0 0 4px #2b1708,0 6px 18px rgba(0,0,0,.55),0 0 26px rgba(255,190,80,.55)}
+header h1.mq .bl{position:absolute;inset:3px;border-radius:8px;pointer-events:none;padding:0;
+ background:radial-gradient(circle,#fff6c9 0 2px,#ffc23d 2.6px,transparent 3.4px) 0 0/12px 12px;
+ -webkit-mask:linear-gradient(#000 0 0) top/100% 7px no-repeat,linear-gradient(#000 0 0) bottom/100% 7px no-repeat,linear-gradient(#000 0 0) left/7px 100% no-repeat,linear-gradient(#000 0 0) right/7px 100% no-repeat;
+ mask:linear-gradient(#000 0 0) top/100% 7px no-repeat,linear-gradient(#000 0 0) bottom/100% 7px no-repeat,linear-gradient(#000 0 0) left/7px 100% no-repeat,linear-gradient(#000 0 0) right/7px 100% no-repeat;
+ filter:drop-shadow(0 0 3px #ffb52e);animation:chase 1s steps(1) infinite}
+header h1.mq .bl.b{background-position:6px 6px;animation-delay:.5s}
+@keyframes chase{50%{opacity:.25}}
+header h1.mq small{position:relative;display:block;white-space:nowrap;font:700 10px Barlow,sans-serif;letter-spacing:.32em;color:#ffd77a;text-shadow:0 0 6px rgba(255,190,60,.9);margin:3px 0 4px}
+header h1.mq .mt{position:relative;display:block;white-space:nowrap;font:700 clamp(19px,5.8vw,25px) 'Barlow Condensed',Barlow,sans-serif;letter-spacing:.08em;color:#fffbea;
+ text-shadow:0 0 4px #fff,0 0 12px #ffd36b,0 0 24px #ff9f1a,0 0 40px rgba(255,140,20,.7);animation:flick2 6s infinite}
+@keyframes flick2{0%,92%,100%{opacity:1}93%{opacity:.55}94%{opacity:1}96%{opacity:.7}97%{opacity:1}}
+@media(prefers-reduced-motion:reduce){header h1.mq .bl,header h1.mq .mt{animation:none}}
 </style>
 </body></html>
