@@ -1,1 +1,29 @@
-{"date": null, "note": "", "items": []}
+{
+  "date": "2026-12-13",
+  "note": "One new artist for this week",
+  "artist": {
+    "name": "Cedar Law$",
+    "why": "If you like Larry June and Curren$y, try this smooth, player-made West Coast rap",
+    "url": "https://open.spotify.com/artist/3GjlVASvmISQqZEnQ3945d?utm_source=anthropic&utm_medium=claude&go=1&nap_web=1&request_id=83a5f4f8-0f7c-4ff0-a58e-691cba7bd589"
+  },
+  "items": [
+    {
+      "title": "No Progress Without Struggle",
+      "by": "All Hail Y.T., Cedar Law$",
+      "url": "https://open.spotify.com/track/72bW1aGHC9trQjv3eV71Ed?utm_source=anthropic&utm_medium=claude&go=1&nap_web=1&request_id=7e716065-22bf-42c5-819c-c2d9a2ec2e63"
+    },
+    {
+      "title": "FOREVER 31",
+      "by": "Cedar Law$, Jamal Gasol",
+      "url": "https://open.spotify.com/track/0rvoJArfg7u0biMRnfFbDk?utm_source=anthropic&utm_medium=claude&go=1&nap_web=1&request_id=7e716065-22bf-42c5-819c-c2d9a2ec2e63"
+    },
+    {
+      "title": "St. Ides On Sunday",
+      "by": "All Hail Y.T., Cedar Law$, Jay Worthy",
+      "url": "https://open.spotify.com/track/6ahbGQR1rpl6k5ogpK54a1?utm_source=anthropic&utm_medium=claude&go=1&nap_web=1&request_id=7e716065-22bf-42c5-819c-c2d9a2ec2e63"
+    }
+  ],
+  "past": [
+    "Cedar Law$"
+  ]
+}
